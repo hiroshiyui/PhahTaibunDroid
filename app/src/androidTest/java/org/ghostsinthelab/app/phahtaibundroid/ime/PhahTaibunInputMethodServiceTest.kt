@@ -93,17 +93,17 @@ class PhahTaibunInputMethodServiceTest {
     @Test
     fun choosingCandidateCommitsHanlo() {
         type("taigi")
-        button("台語").click()
+        candidate("台語").click()
         awaitFieldText("台語")
     }
 
     @Test
     fun nearSpellingAndSlipFindTheWord() {
         type("dageho")
-        button("逐家好").click()
+        candidate("逐家好").click()
         awaitFieldText("逐家好")
         type("kmasia")
-        button("感謝").click()
+        candidate("感謝").click()
         awaitFieldText("逐家好感謝")
     }
 
@@ -137,7 +137,7 @@ class PhahTaibunInputMethodServiceTest {
         }.click()
         // The space bar shows the new mode too.
         button("Tâi-lô")
-        button("Tâi-gí").click()
+        candidate("Tâi-gí").click()
         awaitFieldText("Tâi-gí")
         assertEquals(OutputMode.ROMAN, prefs.outputMode)
     }
@@ -193,7 +193,7 @@ class PhahTaibunInputMethodServiceTest {
         val before = history.boost("台語", "Tai5-gi2")
         openEditor(InputType.TYPE_CLASS_TEXT, EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING).let { field ->
             type("taigi")
-            button("台語").click()
+            candidate("台語").click()
             awaitText(field, "台語")
         }
         assertEquals(before, history.boost("台語", "Tai5-gi2"))
@@ -201,7 +201,7 @@ class PhahTaibunInputMethodServiceTest {
         // The same choice elsewhere is learned.
         openEditor(InputType.TYPE_CLASS_TEXT).let { field ->
             type("taigi")
-            button("台語").click()
+            candidate("台語").click()
             awaitText(field, "台語")
         }
         assertTrue(history.boost("台語", "Tai5-gi2") > before)
@@ -263,7 +263,7 @@ class PhahTaibunInputMethodServiceTest {
         button("?").click()
         keyDescribed(R.string.key_layer_letters).click()
         type("ah")
-        button("煞").click()
+        candidate("煞").click()
         awaitText(field, "？煞")
     }
 
@@ -363,6 +363,15 @@ class PhahTaibunInputMethodServiceTest {
      */
     private fun button(label: String): UiObject2 = poll("Button $label") {
         device.findObjects(By.clickable(true).hasChild(By.text(label))).singleOrNull { it.childCount == 1 }
+    }
+
+    /**
+     * The candidate [label], once the candidates have stopped changing: a word may be offered in
+     * another place after each key, and a tap where it was before chooses another word.
+     */
+    private fun candidate(label: String): UiObject2 {
+        device.waitForIdle(TIMEOUT)
+        return button(label)
     }
 
     /** A key of the tone row: a digit and a letter showing its tone mark. */
