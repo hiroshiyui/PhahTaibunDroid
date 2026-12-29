@@ -1,7 +1,9 @@
 package org.ghostsinthelab.app.phahtaibundroid.ime
 
+import android.os.Build
 import android.provider.Settings
 import android.text.InputType
+import android.util.Log
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
@@ -263,6 +265,7 @@ class PhahTaibunInputMethodServiceTest {
         button("?").click()
         keyDescribed(R.string.key_layer_letters).click()
         type("ah")
+        awaitText(field, "？s?ah")
         candidate("煞").click()
         awaitText(field, "？煞")
     }
@@ -366,12 +369,22 @@ class PhahTaibunInputMethodServiceTest {
     }
 
     /**
-     * The candidate [label], once the candidates have stopped changing: a word may be offered in
-     * another place after each key, and a tap where it was before chooses another word.
+     * The candidate [label]. A word may be offered in another place after each key, and UI
+     * Automator may still know it by the old one: tapping that chooses whatever is there now. So
+     * it looks at the screen anew, and checks that the place found still shows [label].
      */
     private fun candidate(label: String): UiObject2 {
         device.waitForIdle(TIMEOUT)
-        return button(label)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            InstrumentationRegistry.getInstrumentation().uiAutomation.clearCache()
+        }
+        return poll("Candidate $label") {
+            val found = button(label)
+            // Reading an object's text updates it from the screen.
+            val shown = found.children.singleOrNull()?.text
+            Log.i(TAG, "Candidate $label at ${found.visibleBounds.toShortString()} shows $shown")
+            found.takeIf { shown == label }
+        }
     }
 
     /** A key of the tone row: a digit and a letter showing its tone mark. */
@@ -405,6 +418,7 @@ class PhahTaibunInputMethodServiceTest {
     }
 
     companion object {
+        private const val TAG = "ImeTest"
         private const val TIMEOUT = 5_000L
         private const val LOAD_TIMEOUT = 30_000L
         private const val POLL_INTERVAL = 100L
