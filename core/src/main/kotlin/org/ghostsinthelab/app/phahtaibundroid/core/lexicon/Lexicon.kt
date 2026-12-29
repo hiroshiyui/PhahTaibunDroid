@@ -52,7 +52,10 @@ class Lexicon(
     // The index is a few flat arrays rather than a map of lists: with ~86k entries, per-key
     // objects and the garbage made while building them dominated the keyboard's memory.
 
-    /** Distinct loose keys (space-joined loose syllables), sorted. */
+    /**
+     * Distinct loose keys (space-joined loose syllables), sorted by their number of syllables and
+     * then alphabetically, so that a search never meets words of another length.
+     */
     private val sortedKeys: Array<String>
 
     /** Entries grouped by key, in [sortedKeys] order, each group most common first. */
@@ -61,6 +64,9 @@ class Lexicon(
 
     /** The entries of `sortedKeys[k]` are `ordered[keyStart[k] until keyStart[k + 1]]`. */
     private val keyStart: IntArray
+
+    /** The keys of `n` syllables are `sortedKeys[countStart[n] until countStart[n + 1]]`. */
+    private val countStart: IntArray
 
     private val syllableSet: Set<String>
     private val sortedSyllables: Array<String>
@@ -83,12 +89,14 @@ class Lexicon(
         for ((i, entry) in entries.withIndex()) {
             keys[i] = syllables.looseKey(entry.romanization, builder)?.also { indexed++ }
         }
-        // Sort entry indices by key, then by weight (most common first); stable for equal weights.
+        val counts = IntArray(entries.size) { i -> keys[i]?.let(::syllableCount) ?: 0 }
+        // Sort entry indices by syllable count, then by key, then by weight (most common first); stable for equal weights.
         val order = IntArray(indexed)
         var n = 0
         for (i in entries.indices) if (keys[i] != null) order[n++] = i
         mergeSort(order) { a, b ->
-            val byKey = keys[a]!!.compareTo(keys[b]!!)
+            val byCount = counts[a].compareTo(counts[b])
+            val byKey = if (byCount != 0) byCount else keys[a]!!.compareTo(keys[b]!!)
             if (byKey != 0) byKey else entries[b].weight.compareTo(entries[a].weight)
         }
         val uniqueKeys = ArrayList<String>()
@@ -105,6 +113,9 @@ class Lexicon(
         sortedKeys = uniqueKeys.toTypedArray()
         keyStart = starts.copyOf(sortedKeys.size + 1)
         orderedList = ordered.asList()
+        countStart = IntArray((sortedKeys.lastOrNull()?.let(::syllableCount) ?: 0) + 2)
+        for (key in sortedKeys) countStart[syllableCount(key) + 1]++
+        for (n in 1 until countStart.size) countStart[n] += countStart[n - 1]
         canonicalToLoose = syllables.canonicalToLoose()
         syllableSet = canonicalToLoose.values.toHashSet()
         sortedSyllables = syllableSet.toTypedArray().also { it.sort() }
@@ -112,6 +123,9 @@ class Lexicon(
 
     /** The entries of the key at index [k] of [sortedKeys]. */
     private fun group(k: Int): List<LexiconEntry> = orderedList.subList(keyStart[k], keyStart[k + 1])
+
+    /** Where the keys of [count] syllables start in [sortedKeys]; those of `count + 1` follow them. */
+    private fun startOf(count: Int): Int = countStart[count.coerceAtMost(countStart.lastIndex)]
 
     private fun buildInitialsIndex(): Map<String, IntArray> {
         // Keys by their most common entry's weight, most common first; ties keep key order.
@@ -144,29 +158,22 @@ class Lexicon(
 
     /** Entries whose loose syllable sequence equals [looseBases], most common first. */
     fun lookup(looseBases: List<String>): List<LexiconEntry> {
-        val k = sortedKeys.binarySearch(looseBases.joinToString(KEY_SEPARATOR))
+        val count = looseBases.size
+        val k = sortedKeys.binarySearch(looseBases.joinToString(KEY_SEPARATOR), startOf(count), startOf(count + 1))
         return if (k >= 0) group(k) else emptyList()
     }
 
     /**
      * Entries whose loose sequence starts with [completeBases] followed by a syllable starting
-     * with [partial] (and possibly more syllables). Used to complete the syllable being typed.
+     * with [partial], the last one. Used to complete the syllable being typed.
      */
     fun lookupPrefix(completeBases: List<String>, partial: String, limit: Int): List<LexiconEntry> {
         val prefix = (completeBases + partial).joinToString(KEY_SEPARATOR)
-        val wanted = completeBases.size + 1
+        val count = completeBases.size + 1
+        val end = startOf(count + 1)
         val found = ArrayList<LexiconEntry>()
-        var i = lowerBound(sortedKeys, prefix)
-        var scanned = 0
-        while (i < sortedKeys.size && scanned < PREFIX_SCAN_LIMIT) {
-            val k = i++
-            val key = sortedKeys[k]
-            if (!key.startsWith(prefix)) break
-            scanned++
-            // Prefer completions with exactly as many syllables as typed.
-            if (key.count { it == ' ' } + 1 != wanted) continue
-            found += group(k)
-        }
+        var k = lowerBound(sortedKeys, prefix, startOf(count), end)
+        while (k < end && sortedKeys[k].startsWith(prefix)) found += group(k++)
         found.sortByDescending { it.weight }
         return if (found.size > limit) found.subList(0, limit) else found
     }
@@ -198,15 +205,14 @@ class Lexicon(
                     var k = lowerBound(sortedKeys, key, from, to)
                     var scanned = 0
                     while (k < to && scanned++ < VARIANT_SCAN_LIMIT && sortedKeys[k].startsWith(key)) {
-                        val exact = sortedKeys[k].length == key.length
-                        if (exact || (lastIsPrefix && sortedKeys[k].indexOf(' ', key.length) < 0)) found += group(k) to total
+                        if (lastIsPrefix || sortedKeys[k].length == key.length) found += group(k) to total
                         if (!lastIsPrefix) break
                         k++
                     }
                 }
             }
         }
-        if (options.isNotEmpty()) search(0, "", 0, sortedKeys.size, 0)
+        if (options.isNotEmpty()) search(0, "", startOf(options.size), startOf(options.size + 1), 0)
         return found
     }
 
@@ -256,11 +262,12 @@ class Lexicon(
 
     companion object {
         private const val KEY_SEPARATOR = " "
-        private const val PREFIX_SCAN_LIMIT = 4000
         private const val VARIANT_SCAN_LIMIT = 200
         private const val MATCH_SCAN_LIMIT = 30_000
         private const val MAX_INITIALS_COMBOS = 512
         private const val WILDCARD_CACHE_SIZE = 256
+
+        private fun syllableCount(key: String): Int = key.count { it == ' ' } + 1
 
         /**
          * Reads the compiled lexicon format: UTF-8 TSV lines of

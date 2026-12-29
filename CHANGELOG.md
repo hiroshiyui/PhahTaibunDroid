@@ -12,8 +12,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - More initials are understood: `w` for `u`, `y` for `i`, `r` for `j`, `f` for `h`/`hu`, `v` for `b`, `sh` for `s`.
 - About 6,700 words and readings missing from the dictionary, many of them everyday words in Han characters such as 啉水, 佇 and 欲 (`beh`). They come from Wiktionary, and only where the Ministry of Education's dictionary has the same word with the same reading.
 
+### Changed
+
+- Suggestions take about a third of the time to compute (Nokia G50: 8 → 3 ms per key).
+
 ### Fixed
 
+- After typing only a letter or two, some words could never appear among the suggestions.
 - Punctuation in password, web address, email and similar fields was typed in full-width form (`。` for `.`) while the output was set to Hàn-lô.
 - The enter key showed an action such as Done in multi-line fields where it starts a new line.
 - In slow apps, typing on right after choosing a word could break up the next word.

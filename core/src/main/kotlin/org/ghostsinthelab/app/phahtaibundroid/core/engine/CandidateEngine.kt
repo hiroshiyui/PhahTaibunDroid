@@ -15,14 +15,14 @@ enum class OutputMode { HANLO, ROMAN }
  * A conversion candidate covering the first [consumed] characters of the raw input.
  *
  * Both written forms are kept so the display can flip between Hàn-lô and romanization without
- * recomputing candidates.
+ * recomputing candidates. Romanization is rendered when first asked for, as most candidates are
+ * outranked or never shown in one of the two systems.
  */
 class Candidate(
     /** Hàn-lô form, or `null` for a pure romanization candidate (no dictionary match). */
     val hanlo: String?,
     val hanloPoj: String?,
-    val tailo: String,
-    val poj: String,
+    private val render: (RomanSystem) -> String,
     /** Numeric Tâi-lô, used as the identity for user history. */
     val numeric: String,
     val consumed: Int,
@@ -34,6 +34,9 @@ class Candidate(
     /** Some syllable's tone differs from a tone the user typed. */
     val toneConflict: Boolean = false,
 ) {
+    val tailo: String by lazy(LazyThreadSafetyMode.NONE) { render(RomanSystem.TAILO) }
+    val poj: String by lazy(LazyThreadSafetyMode.NONE) { render(RomanSystem.POJ) }
+
     fun roman(system: RomanSystem) = if (system == RomanSystem.POJ) poj else tailo
 
     fun text(mode: OutputMode, system: RomanSystem): String = when {
@@ -233,12 +236,10 @@ class CandidateEngine(
         val hanlo = entry.hanlo
         score += history.boost(hanlo, entry.romanization)
         if (context != null) score += phrases.contextBonus(context, entry) + history.pairBoost(context, entry)
-        val rendered = withTypedBoundaries(syllables, input)
         return Candidate(
             hanlo = hanlo,
             hanloPoj = entry.hanloPoj,
-            tailo = Romanization.render(rendered, RomanSystem.TAILO),
-            poj = Romanization.render(rendered, RomanSystem.POJ),
+            render = { system -> Romanization.render(withTypedBoundaries(syllables, input), system) },
             numeric = entry.romanization,
             consumed = input.last().rawEnd,
             score = score,
@@ -294,8 +295,7 @@ class CandidateEngine(
         return Candidate(
             hanlo = hanlo,
             hanloPoj = hanloPoj.takeIf { it != hanlo },
-            tailo = Romanization.render(phraseSyllables(syllables, input), RomanSystem.TAILO),
-            poj = Romanization.render(phraseSyllables(syllables, input), RomanSystem.POJ),
+            render = { system -> Romanization.render(phraseSyllables(syllables, input), system) },
             numeric = numeric,
             consumed = input.last().rawEnd,
             score = coverage + phrase.score + neutral + history.boost(hanlo, numeric),
@@ -363,8 +363,7 @@ class CandidateEngine(
         return Candidate(
             hanlo = null,
             hanloPoj = null,
-            tailo = render(RomanSystem.TAILO),
-            poj = render(RomanSystem.POJ),
+            render = ::render,
             numeric = numeric,
             consumed = raw.length,
             score = score + history.boost(null, numeric),
