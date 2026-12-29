@@ -19,6 +19,9 @@ while getopts s:t: opt; do
     esac
 done
 
+# Said here, because the checks below hide adb's errors.
+command -v adb > /dev/null || { echo "adb is not on the PATH" >&2; exit 1; }
+
 adb_() {
     if [ -n "$serial" ]; then adb -s "$serial" "$@"; else adb "$@"; fi
 }
