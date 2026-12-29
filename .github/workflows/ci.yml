@@ -69,7 +69,6 @@ jobs:
     timeout-minutes: 45
     env:
       ANDROID_SERIAL: emulator-5554
-      SYSTEM_IMAGE: system-images;android-34;default;x86_64
     steps:
       - uses: actions/checkout@v7
 
@@ -84,37 +83,47 @@ jobs:
       - name: Build the app and its tests
         run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
 
-      - name: Start the emulator
-        timeout-minutes: 18
+      - name: Set up for the emulator
+        id: setup
         run: |
           # Lets this user use hardware virtualization; without it the emulator is far too slow.
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          # adb isn't on the path here; for this step and the later ones.
-          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          # adb isn't on the path here.
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
-          (yes || true) | "$sdk/sdkmanager" --install emulator platform-tools "$SYSTEM_IMAGE" > /dev/null
-          # Said explicitly, so that avdmanager and the emulator agree on it whatever is set here.
-          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
-          mkdir -p "$ANDROID_AVD_HOME"
-          echo no | "$sdk/avdmanager" create avd --name ci --package "$SYSTEM_IMAGE" --device pixel_6
-          nohup "$ANDROID_HOME/emulator/emulator" -avd ci -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot \
-            -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
-          emulator=$!
-          trap 'status=$?; [ $status = 0 ] || tail -n 100 emulator.log; exit $status' EXIT
-          # "System UI isn't responding" and the like, common on slow machines, would cover the app.
-          deadline=$((SECONDS + 300))
-          until timeout 20 adb shell settings put global hide_error_dialogs 1 2> /dev/null; do
-            kill -0 $emulator 2> /dev/null || { echo "::error::The emulator has stopped"; exit 1; }
-            [ $SECONDS -lt $deadline ] || { echo "::error::The emulator did not start in 5 minutes"; exit 1; }
-            sleep 2
-          done
-          scripts/wait-for-device.sh -t 600
-          for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
-            adb shell settings put global $scale 0
-          done
+          echo "ANDROID_AVD_HOME=$HOME/ci-avd" >> "$GITHUB_ENV"
+          echo "sdk=$ANDROID_HOME" >> "$GITHUB_OUTPUT"
+          # The one cached takes its place; the snapshot only fits the version that made it.
+          rm -rf "$ANDROID_HOME/emulator"
+
+      # The emulator, Android, and a snapshot of it booted and calm: about 2.4 GB.
+      - name: Get the prepared emulator
+        id: emulator
+        uses: actions/cache/restore@v6
+        with:
+          path: &emulator-files |
+            ${{ steps.setup.outputs.sdk }}/emulator
+            ${{ steps.setup.outputs.sdk }}/system-images/android-34
+            ~/ci-avd
+          key: emulator-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/ci-emulator.sh') }}
+
+      - name: Prepare the emulator
+        if: steps.emulator.outputs.cache-hit != 'true'
+        timeout-minutes: 18
+        run: scripts/ci-emulator.sh prepare
+
+      # Before the tests, so that nothing they do is kept.
+      - name: Keep the prepared emulator
+        if: steps.emulator.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: *emulator-files
+          key: ${{ steps.emulator.outputs.cache-primary-key }}
+
+      - name: Start the emulator
+        timeout-minutes: 18
+        run: scripts/ci-emulator.sh start
 
       - name: Instrumented tests
         run: ./gradlew :app:connectedDebugAndroidTest
@@ -132,7 +141,7 @@ jobs:
           name: device-test-reports
           path: |
             app/build/reports/androidTests/
-            emulator.log
+            build/emulator.log
             logcat.txt
             screen.png
 

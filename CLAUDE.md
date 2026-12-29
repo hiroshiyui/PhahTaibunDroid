@@ -34,7 +34,7 @@ adb shell ime set    org.ghostsinthelab.app.phahtaibundroid/.ime.PhahTaibunInput
 On emulators the service always shows its keyboard (`onEvaluateInputViewShown`), even though the host keyboard counts as a hardware keyboard, so the "Show on-screen keyboard" setting isn't needed.
 `MainActivity` (setup + settings) has a "Try it" text field for testing. README/F-Droid screenshots are captured by the `take-screenshots` skill (`.claude/skills/take-screenshots/scripts/take_screenshots.py`, emulator only).
 
-CI (`.github/workflows/ci.yml`) runs the unit tests with a coverage summary, lint and a debug build; the instrumented tests on an emulator; and the performance comparison with the previous version, which fails above the limits in `scripts/compare_performance.py`, plus a profile. All summaries are on the run's page. If a change is worth its cost, say so in the commit message; the next run compares with the new state.
+CI (`.github/workflows/ci.yml`) runs the unit tests with a coverage summary, lint and a debug build; the instrumented tests on an emulator (prepared once by `scripts/ci-emulator.sh` and resumed from a cached snapshot; changing that script prepares a new one); and the performance comparison with the previous version, which fails above the limits in `scripts/compare_performance.py`, plus a profile. All summaries are on the run's page. If a change is worth its cost, say so in the commit message; the next run compares with the new state.
 
 ## Architecture
 
