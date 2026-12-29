@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
 ### Added
 
 - Words spelled nearly like the input are offered below exact matches, without enabling any fuzzy rule: one merged sound (`kansia` for `kam-siā`), a Mandarin-style rime (`tensi` for `tiān-sī`), or one missing, extra, swapped or neighbouring letter (`kmasia`) per syllable. Input with a tone on every syllable is taken as spelled. A new setting on the Fuzzy matching tab turns this off; with the fuzzy options off too, only standard spellings match.
@@ -80,7 +82,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Cloud backup is disabled: settings and word history are no longer included in Google Drive backups (device-to-device transfer still works).
 - Project renamed to Phah Taibun Droid to avoid a naming conflict with [rime-phah-taibun](https://github.com/soanseng/rime-phah-taibun). The application ID is now `org.ghostsinthelab.app.phahtaibundroid`; test installs under the old ID must be uninstalled separately.
 
-[Unreleased]: https://github.com/hiroshiyui/PhahTaibunDroid/compare/0.1.2...HEAD
+[Unreleased]: https://github.com/hiroshiyui/PhahTaibunDroid/compare/0.2.0...HEAD
+[0.2.0]: https://github.com/hiroshiyui/PhahTaibunDroid/compare/0.1.2...0.2.0
 [0.1.2]: https://github.com/hiroshiyui/PhahTaibunDroid/compare/0.1.1...0.1.2
 [0.1.1]: https://github.com/hiroshiyui/PhahTaibunDroid/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/hiroshiyui/PhahTaibunDroid/releases/tag/0.1.0

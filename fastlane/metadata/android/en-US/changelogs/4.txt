@@ -1,0 +1,8 @@
+I understand you better now, even when your fingers slip.
+
+* I also offer words spelled nearly like what you typed; you can turn this off.
+* About 6,700 more words and readings, such as 啉水.
+* Everyday words come first, and I respond faster with less memory.
+* Fixed: a tap could insert a different word when typing fast.
+* Fixed: full-width punctuation in password and address fields.
+* Rare characters no longer show as empty boxes.
