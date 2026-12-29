@@ -160,4 +160,30 @@ class LexiconAssetTest {
         println("long input: $perCall ms per lookup")
         assertTrue("too slow: $perCall ms", perCall < 200)
     }
+
+    @Test
+    fun nearSpellings() {
+        assertTopContains("dageho", "逐家好", within = 1)
+        assertTopContains("kansia", "感謝")
+        assertTopContains("haksen", "學生")
+        assertTopContains("tensi", "電視")
+        assertTopContains("yinwui", "因為", within = 1)
+        assertTopContains("kmasia", "感謝", within = 1)
+        assertTopContains("tagi", "台語")
+        assertTopContains("kamsa", "感謝") // missing letter
+        assertTopContains("kamisa", "感謝")
+        assertEquals("外", engine.candidates("gua").first().hanlo)
+    }
+
+    @Test
+    fun misspelledLongInputIsFast() {
+        for (raw in listOf("guasiutaiwnalanggongbekongtaigi", "tsuekintinkhitsinho")) {
+            engine.candidates(raw)
+            val start = System.nanoTime()
+            repeat(10) { engine.candidates(raw) }
+            val perCall = (System.nanoTime() - start) / 10 / 1_000_000
+            println("$raw: $perCall ms per lookup")
+            assertTrue("$raw too slow: $perCall ms", perCall < 200)
+        }
+    }
 }

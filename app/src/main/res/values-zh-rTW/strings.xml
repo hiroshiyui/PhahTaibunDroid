@@ -38,6 +38,8 @@
     <string name="settings_roman">羅馬字</string>
     <string name="settings_fuzzy">模糊比對</string>
     <string name="settings_fuzzy_desc">接受不區分以下差異的拼寫。完全相符的結果仍會優先排列。</string>
+    <string name="settings_tolerate_misspelling">提供相近拼寫與打字失誤的候選詞</string>
+    <string name="settings_tolerate_misspelling_desc">也會在完全相符的結果之後，列出拼寫相近的詞。若要嚴格的標準拼寫，請關閉此項與以下所有選項。</string>
     <string name="fuzzy_o_oo_poj">o ⇄ o͘</string>
     <string name="fuzzy_o_oo_tailo">o ⇄ oo</string>
     <string name="fuzzy_nasal_poj">鼻化音可省略（a ⇄ aⁿ）</string>

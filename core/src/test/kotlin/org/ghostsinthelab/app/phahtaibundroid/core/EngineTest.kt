@@ -99,7 +99,6 @@ class EngineTest {
 
     @Test
     fun pinyinHabitRulesMatchLooseSpelling() {
-        assertTrue(engine.candidates("dageho").none { it.hanlo == "逐家好" })
         val loose = CandidateEngine(lexicon.withRules(FuzzyRule.DEFAULTS + FuzzyRule.ENTERING_TONE + FuzzyRule.VOICING))
         val top = loose.candidates("dageho").first()
         assertEquals("逐家好", top.hanlo)
@@ -326,5 +325,56 @@ class EngineTest {
         history.record("語", "gu2")
         val withI_U = CandidateEngine(lexicon.withRules(FuzzyRule.DEFAULTS + FuzzyRule.I_U), history)
         assertEquals("gu2", withI_U.candidates("gi").first().numeric)
+    }
+
+    @Test
+    fun acceptsForeignInitials() {
+        fun bases(raw: String) = engine.segment(raw).first().map { it.base }
+        val syllables = Lexicon(listOf("ua2", "ui7", "ian5", "in1", "hun1", "huat4", "jit8", "bue2", "sann1", "u7").map { LexiconEntry(it, null, it, 1) })
+        val foreign = CandidateEngine(syllables)
+        for ((raw, base) in listOf("wa" to "ua", "wui" to "ui", "wu" to "u", "yan" to "ian", "yin" to "in", "fun" to "hun", "fat" to "huat", "rit" to "jit", "vue" to "bue", "shann" to "sann")) {
+            assertEquals(raw, listOf(base), foreign.segment(raw).first().map { it.base })
+        }
+        assertEquals(listOf("tai", "gi"), bases("taigi"))
+    }
+
+    @Test
+    fun nearSpellingsMatchWithoutTheirRule() {
+        assertTrue("逐家好" in engine.candidates("dakeho").map { it.hanlo })
+        assertEquals("感謝", engine.candidates("kansia").first { it.entries.size == 1 && it.consumed == 6 }.hanlo)
+    }
+
+    @Test
+    fun typingSlipsAreForgiven() {
+        // swapped, extra and neighbouring letters; also where the slip leaves no syllable
+        for (raw in listOf("kmasia", "kamisa", "kamssia", "kamsoa")) {
+            assertTrue(raw, engine.candidates(raw).any { it.hanlo == "感謝" && it.consumed == raw.length })
+        }
+        // The input as typed stays available.
+        assertEquals("kmasia", engine.candidates("kmasia").first { it.hanlo == null }.tailo)
+    }
+
+    @Test
+    fun nearMatchesStayBelowExactWords() {
+        val lexicon = Lexicon(listOf(LexiconEntry("感謝", null, "kam2-sia7", 1000), LexiconEntry("簡寫", null, "kan2-sia2", 1)))
+        assertEquals(listOf("簡寫", "感謝"), CandidateEngine(lexicon).candidates("kansia").mapNotNull { it.hanlo }.take(2))
+        // …until the user chooses one.
+        val history = FrequencyHistory().apply { repeat(5) { record("感謝", "kam2-sia7") } }
+        assertEquals("感謝", CandidateEngine(lexicon, history).candidates("kansia").first().hanlo)
+    }
+
+    @Test
+    fun strictSpellingOffersNoNearMatches() {
+        val strict = CandidateEngine(lexicon.withRules(emptySet()), tolerant = false)
+        assertEquals("感謝", strict.candidates("kamsia").first().hanlo)
+        for (raw in listOf("kansia", "kmasia", "kamisa")) assertTrue(raw, strict.candidates(raw).none { it.hanlo == "感謝" })
+        assertTrue(strict.candidates("dakeho").none { it.hanlo == "逐家好" })
+    }
+
+    @Test
+    fun nearMatchesAreNotOfferedForCertainInput() {
+        // A correct lone syllable has too many neighbours, and typed tones mean the spelling is known.
+        assertTrue(engine.candidates("gi").none { it.hanlo == "台" || it.hanlo == "你" })
+        assertTrue(engine.candidates("kan2sia7").none { it.hanlo == "感謝" })
     }
 }

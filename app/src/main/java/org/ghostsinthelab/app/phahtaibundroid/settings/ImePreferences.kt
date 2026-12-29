@@ -25,6 +25,11 @@ class ImePreferences(context: Context) {
             ?: FuzzyRule.DEFAULTS
         set(value) = prefs.edit { putStringSet(KEY_FUZZY_RULES, value.map { it.name }.toSet()) }
 
+    /** Also offer words spelled nearly like the input (typing slips, fuzzy rules not chosen). */
+    var tolerateMisspelling: Boolean
+        get() = prefs.getBoolean(KEY_TOLERATE_MISSPELLING, true)
+        set(value) = prefs.edit { putBoolean(KEY_TOLERATE_MISSPELLING, value) }
+
     private inline fun <reified T : Enum<T>> enumOrNull(name: String?): T? =
         enumValues<T>().firstOrNull { it.name == name }
 
@@ -35,5 +40,6 @@ class ImePreferences(context: Context) {
         private const val KEY_ROMAN_SYSTEM = "roman_system"
         private const val KEY_OUTPUT_MODE = "output_mode"
         private const val KEY_FUZZY_RULES = "fuzzy_rules"
+        private const val KEY_TOLERATE_MISSPELLING = "tolerate_misspelling"
     }
 }

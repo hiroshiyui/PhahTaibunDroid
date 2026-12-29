@@ -35,6 +35,9 @@ class LexiconEntry(
  */
 class SyllablePattern(val initials: String, val matches: (String) -> Boolean)
 
+/** A loose syllable that may have been meant by a typed one, and how unlikely that is (0 = as typed). */
+class SpellingVariant(val loose: String, val cost: Int)
+
 /**
  * In-memory index over [LexiconEntry]s, keyed by sequences of fuzzy-collapsed ("loose") syllable
  * bases. Rebuild with [withRules] when the user changes fuzzy settings; parsed entries are reused.
@@ -62,8 +65,8 @@ class Lexicon(
     private val syllableSet: Set<String>
     private val sortedSyllables: Array<String>
 
-    /** Canonical syllable bases and their loose forms, for wildcard matching. */
-    private val canonicalToLoose: Map<String, String>
+    /** Canonical syllable bases and their loose forms, for wildcard and near matching. */
+    internal val canonicalToLoose: Map<String, String>
 
     /**
      * Key indices grouped by the first letters of their syllables (`tai gi` → `tg`), most common
@@ -169,6 +172,45 @@ class Lexicon(
     }
 
     /**
+     * Entries whose syllables are each one of the variants in [options], costing at most [maxCost]
+     * together, as groups of entries (most common first) with their total cost. If [lastIsPrefix],
+     * the last syllable only has to start with its variant. Entries matching at no cost are left
+     * out: [lookup] and [lookupPrefix] find those. The search narrows a range of the sorted keys
+     * syllable by syllable, so variant combinations that start no word are dropped early.
+     */
+    fun lookupVariants(
+        options: List<List<SpellingVariant>>,
+        maxCost: Int,
+        lastIsPrefix: Boolean = false,
+    ): List<Pair<List<LexiconEntry>, Int>> {
+        val found = ArrayList<Pair<List<LexiconEntry>, Int>>()
+        fun search(depth: Int, prefix: String, from: Int, to: Int, cost: Int) {
+            for (variant in options[depth]) {
+                val total = cost + variant.cost
+                if (total > maxCost) continue
+                val key = prefix + variant.loose
+                if (depth < options.lastIndex) {
+                    // Keys continuing with a separator sort between `key ` and `key!`.
+                    val start = lowerBound(sortedKeys, "$key ", from, to)
+                    val end = lowerBound(sortedKeys, "$key!", start, to)
+                    if (start < end) search(depth + 1, "$key ", start, end, total)
+                } else if (total > 0) {
+                    var k = lowerBound(sortedKeys, key, from, to)
+                    var scanned = 0
+                    while (k < to && scanned++ < VARIANT_SCAN_LIMIT && sortedKeys[k].startsWith(key)) {
+                        val exact = sortedKeys[k].length == key.length
+                        if (exact || (lastIsPrefix && sortedKeys[k].indexOf(' ', key.length) < 0)) found += group(k) to total
+                        if (!lastIsPrefix) break
+                        k++
+                    }
+                }
+            }
+        }
+        if (options.isNotEmpty()) search(0, "", 0, sortedKeys.size, 0)
+        return found
+    }
+
+    /**
      * Loose syllables that [glob] matches, where [glob] is a regular expression over lowercase
      * letters tried against both the canonical and the loose form of every known syllable.
      */
@@ -215,6 +257,7 @@ class Lexicon(
     companion object {
         private const val KEY_SEPARATOR = " "
         private const val PREFIX_SCAN_LIMIT = 4000
+        private const val VARIANT_SCAN_LIMIT = 200
         private const val MATCH_SCAN_LIMIT = 30_000
         private const val MAX_INITIALS_COMBOS = 512
         private const val WILDCARD_CACHE_SIZE = 256
@@ -308,9 +351,9 @@ class Lexicon(
             return bases.ifEmpty { null }
         }
 
-        private fun lowerBound(array: Array<String>, key: String): Int {
-            var lo = 0
-            var hi = array.size
+        private fun lowerBound(array: Array<String>, key: String, from: Int = 0, to: Int = array.size): Int {
+            var lo = from
+            var hi = to
             while (lo < hi) {
                 val mid = (lo + hi) ushr 1
                 if (array[mid] < key) lo = mid + 1 else hi = mid

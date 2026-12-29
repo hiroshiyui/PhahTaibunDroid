@@ -62,7 +62,7 @@ object SyllablePatterns {
         InputSyllable.Kind.PARTIAL -> syllable.loose.let { loose -> SyllablePattern(loose.take(1)) { it.startsWith(loose) } }
         InputSyllable.Kind.INITIAL -> abbreviation(lexicon, syllable.raw)
         InputSyllable.Kind.WILDCARD -> wildcard(lexicon, syllable.raw)
-        InputSyllable.Kind.UNKNOWN -> null
+        InputSyllable.Kind.UNKNOWN, InputSyllable.Kind.MISSPELLED -> null
     }
 
     /**

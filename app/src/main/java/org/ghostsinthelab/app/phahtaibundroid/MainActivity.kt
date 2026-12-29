@@ -111,10 +111,24 @@ private enum class SettingsTab(@StringRes val label: Int) {
 }
 
 @Composable
+private fun CheckboxRow(@StringRes label: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .toggleable(checked, role = Role.Checkbox, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(checked = checked, onCheckedChange = null)
+        Text(stringResource(label), Modifier.padding(start = 12.dp))
+    }
+}
+
+@Composable
 private fun SettingsScreen(prefs: ImePreferences) {
     var system by remember { mutableStateOf(prefs.romanSystem) }
     var mode by remember { mutableStateOf(prefs.outputMode) }
     var rules by remember { mutableStateOf(prefs.fuzzyRules) }
+    var tolerant by remember { mutableStateOf(prefs.tolerateMisspelling) }
     // Saveable: a language change recreates the activity, which should stay on the same tab.
     var tab by rememberSaveable { mutableStateOf(SettingsTab.GENERAL) }
 
@@ -171,6 +185,16 @@ private fun SettingsScreen(prefs: ImePreferences) {
                     }
 
                     SettingsTab.FUZZY -> {
+                        CheckboxRow(R.string.settings_tolerate_misspelling, tolerant) {
+                            tolerant = it
+                            prefs.tolerateMisspelling = it
+                        }
+                        Text(
+                            stringResource(R.string.settings_tolerate_misspelling_desc),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        HorizontalDivider()
                         Text(
                             stringResource(R.string.settings_fuzzy_desc),
                             style = MaterialTheme.typography.bodyMedium,
@@ -178,21 +202,10 @@ private fun SettingsScreen(prefs: ImePreferences) {
                         )
                         for (rule in FuzzyRule.entries) {
                             val checked = rule in rules
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .toggleable(checked, role = Role.Checkbox) {
-                                        rules = if (it) rules + rule else rules - rule
-                                        prefs.fuzzyRules = rules
-                                    },
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Checkbox(checked = checked, onCheckedChange = null)
-                                val (poj, tailo) = FUZZY_LABELS.getValue(rule)
-                                Text(
-                                    stringResource(if (system == RomanSystem.POJ) poj else tailo),
-                                    Modifier.padding(start = 12.dp),
-                                )
+                            val (poj, tailo) = FUZZY_LABELS.getValue(rule)
+                            CheckboxRow(if (system == RomanSystem.POJ) poj else tailo, checked) {
+                                rules = if (it) rules + rule else rules - rule
+                                prefs.fuzzyRules = rules
                             }
                         }
                     }

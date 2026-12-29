@@ -10,7 +10,7 @@ import org.ghostsinthelab.app.phahtaibundroid.core.romanization.Syllable
  *
  * @property rawStart Offset of the piece in the raw buffer.
  * @property rawEnd Offset just past the piece, including a trailing tone digit and separators.
- * @property base Canonical Tâi-lô base; for [Kind.UNKNOWN], [Kind.INITIAL] and [Kind.WILDCARD], the lowercased raw text.
+ * @property base Canonical Tâi-lô base; for [Kind.UNKNOWN], [Kind.MISSPELLED], [Kind.INITIAL] and [Kind.WILDCARD], the lowercased raw text.
  * @property loose [base] collapsed under the active fuzzy rules.
  */
 data class InputSyllable(
@@ -34,6 +34,9 @@ data class InputSyllable(
 
         /** Letters that could not be segmented into known syllables. */
         UNKNOWN,
+
+        /** No syllable, but nearly spelled like one (see [SpellingTolerance]). */
+        MISSPELLED,
 
         /** An abbreviated syllable: its initial's first letter, maybe with its coda (see [SyllablePatterns]). */
         INITIAL,
@@ -59,9 +62,14 @@ data class InputSyllable(
  * `ta|i|gi`). `?` is a wildcard within a syllable (`s?ah`).
  *
  * A run that cannot be segmented, or that has no vowels at all (`tg`, `ks`), is also read as
- * abbreviated syllables ([InputSyllable.Kind.INITIAL]), possibly mixed with full ones (`tgi`).
+ * abbreviated syllables ([InputSyllable.Kind.INITIAL]), possibly mixed with full ones (`tgi`), and
+ * as containing misspelled ones ([InputSyllable.Kind.MISSPELLED], `kma|sia`), as few as possible.
  */
-class Segmenter(private val lexicon: Lexicon) {
+class Segmenter internal constructor(private val lexicon: Lexicon, private val tolerance: SpellingTolerance) {
+    constructor(lexicon: Lexicon) : this(lexicon, SpellingTolerance(lexicon))
+
+    /** What a run may contain besides spelled syllables. */
+    private enum class Reading { SPELLED, ABBREVIATED, MISSPELLED }
 
     private data class Run(val text: String, val start: Int, val end: Int, val tone: Int, val boundary: Boundary, val separated: Boolean)
 
@@ -77,6 +85,7 @@ class Segmenter(private val lexicon: Lexicon) {
                 .sortedWith(
                     compareBy(
                         { s -> s.count { it.kind == InputSyllable.Kind.UNKNOWN } },
+                        { s -> s.count { it.kind == InputSyllable.Kind.MISSPELLED } },
                         { s -> s.count { it.kind == InputSyllable.Kind.INITIAL } },
                         { it.size },
                         ::awkwardJoins,
@@ -124,18 +133,23 @@ class Segmenter(private val lexicon: Lexicon) {
 
     private fun segmentRun(run: Run, allowPartial: Boolean): List<List<InputSyllable>> {
         val t = run.text.lowercase()
-        val spelled = segmentRun(run, t, allowPartial, abbreviate = false)
+        val spelled = segmentRun(run, t, allowPartial, Reading.SPELLED)
         val abbreviated = if (spelled.isEmpty() || (t.length > 1 && t.all { it in CONSONANTS })) {
-            segmentRun(run, t, allowPartial, abbreviate = true)
+            segmentRun(run, t, allowPartial, Reading.ABBREVIATED)
         } else {
             emptyList()
         }
+        // A slip may also yield correct but shorter syllables (`ka|mi|sa` for `kam|sia`).
+        val fewest = spelled.minOfOrNull { it.size } ?: Int.MAX_VALUE
+        val misspelled = segmentRun(run, t, allowPartial, Reading.MISSPELLED)
+            .filter { seg -> seg.size < fewest && seg.any { it.kind == InputSyllable.Kind.MISSPELLED } }
+            .take(MAX_MISSPELLED_SEGMENTATIONS)
         // Unsegmentable letters stay available as such, for the romanization candidate.
         val unknown = if (spelled.isEmpty()) listOf(listOf(piece(run, 0, t.length, InputSyllable.Kind.UNKNOWN))) else emptyList()
-        return spelled + abbreviated + unknown
+        return (spelled + abbreviated).take(MAX_SEGMENTATIONS - misspelled.size) + misspelled + unknown
     }
 
-    private fun segmentRun(run: Run, t: String, allowPartial: Boolean, abbreviate: Boolean): List<List<InputSyllable>> {
+    private fun segmentRun(run: Run, t: String, allowPartial: Boolean, reading: Reading): List<List<InputSyllable>> {
         val n = t.length
         // Precompute every valid piece [i, j) and whether position i can reach the end.
         val pieces = Array(n) { ArrayList<Pair<Int, InputSyllable.Kind>>() }
@@ -144,9 +158,10 @@ class Segmenter(private val lexicon: Lexicon) {
             for (j in minOf(n, i + MAX_SYLLABLE_LENGTH) downTo i + 1) {
                 if (!reachable[j]) continue
                 val s = t.substring(i, j)
-                val kind = (if (abbreviate) classifyAbbreviation(s) else null)
+                val kind = (if (reading == Reading.ABBREVIATED) classifyAbbreviation(s) else null)
                     ?: classify(s, partialAllowed = allowPartial && j == n)
-                    ?: (if (!abbreviate && i == 0 && j == n) classifyToned(s, run) else null)
+                    ?: (if (reading == Reading.SPELLED && i == 0 && j == n) classifyToned(s, run) else null)
+                    ?: InputSyllable.Kind.MISSPELLED.takeIf { reading == Reading.MISSPELLED && tolerance.isMisspelling(s) }
                     ?: continue
                 pieces[i] += j to kind
                 reachable[i] = true
@@ -154,33 +169,35 @@ class Segmenter(private val lexicon: Lexicon) {
         }
         if (!reachable[0]) return emptyList()
 
-        // Fewest syllables needed from each position to the end.
+        // Fewest syllables needed from each position to the end; a misspelled one counts as several.
         val minRest = IntArray(n + 1) { if (it == n) 0 else Int.MAX_VALUE / 2 }
-        for (i in n - 1 downTo 0) for ((j, _) in pieces[i]) minRest[i] = minOf(minRest[i], minRest[j] + 1)
+        for (i in n - 1 downTo 0) for ((j, kind) in pieces[i]) minRest[i] = minOf(minRest[i], minRest[j] + size(kind))
 
         // Enumerate segmentations of exactly `total` syllables for increasing totals, so that the
         // fewest-syllable ones are all found before the limit is reached in long input.
         val results = ArrayList<List<InputSyllable>>()
         var steps = 0
-        fun dfs(i: Int, acc: MutableList<InputSyllable>, total: Int) {
+        fun dfs(i: Int, acc: MutableList<InputSyllable>, used: Int, total: Int) {
             if (results.size >= MAX_SEGMENTATIONS || ++steps > MAX_SEARCH_STEPS) return
             if (i == n) {
-                if (acc.size == total) results += acc.toList()
+                if (used == total) results += acc.toList()
                 return
             }
             for ((j, kind) in pieces[i]) {
-                if (acc.size + 1 + minRest[j] > total) continue
+                if (used + size(kind) + minRest[j] > total) continue
                 acc += piece(run, i, j, kind)
-                dfs(j, acc, total)
+                dfs(j, acc, used + size(kind), total)
                 acc.removeAt(acc.lastIndex)
             }
         }
         var total = minRest[0]
-        while (results.size < MAX_SEGMENTATIONS && total <= n) dfs(0, ArrayList(), total++)
+        // Misspelled readings are guesses: only those with the fewest syllables are worth it.
+        val maxTotal = if (reading == Reading.MISSPELLED) total + 1 else n
+        while (results.size < MAX_SEGMENTATIONS && total <= maxTotal) dfs(0, ArrayList(), 0, total++)
         return results.sortedWith(
             compareBy(
                 { s -> s.count { it.kind == InputSyllable.Kind.INITIAL } },
-                { it.size },
+                { s -> s.sumOf { size(it.kind) } },
                 ::awkwardJoins,
                 { s -> s.count { it.kind == InputSyllable.Kind.PARTIAL } },
             )
@@ -207,7 +224,8 @@ class Segmenter(private val lexicon: Lexicon) {
             return if (SyllablePatterns.wildcard(lexicon, s) != null) InputSyllable.Kind.WILDCARD else null
         }
         val parsed = parseTyped(s)
-        if (parsed != null && lexicon.isSyllable(lexicon.loosen(parsed.base))) return InputSyllable.Kind.COMPLETE
+        // A lone `w` or `y` only starts a syllable (`wa`, `yi`).
+        if (parsed != null && s != "w" && s != "y" && lexicon.isSyllable(lexicon.loosen(parsed.base))) return InputSyllable.Kind.COMPLETE
         if (partialAllowed && partialVariants(s).any { lexicon.hasSyllablePrefix(lexicon.loosen(it)) }) {
             return InputSyllable.Kind.PARTIAL
         }
@@ -222,7 +240,8 @@ class Segmenter(private val lexicon: Lexicon) {
             InputSyllable.Kind.COMPLETE -> parsed!!.base
             InputSyllable.Kind.PARTIAL -> partialVariants(raw.lowercase())
                 .firstOrNull { lexicon.hasSyllablePrefix(lexicon.loosen(it)) } ?: raw.lowercase()
-            InputSyllable.Kind.UNKNOWN, InputSyllable.Kind.INITIAL, InputSyllable.Kind.WILDCARD -> raw.lowercase()
+            InputSyllable.Kind.UNKNOWN, InputSyllable.Kind.MISSPELLED, InputSyllable.Kind.INITIAL,
+            InputSyllable.Kind.WILDCARD -> raw.lowercase()
         }
         return InputSyllable(
             raw = raw,
@@ -240,6 +259,11 @@ class Segmenter(private val lexicon: Lexicon) {
     companion object {
         const val MAX_SEGMENTATIONS = 16
         private const val MAX_SEARCH_STEPS = 20_000
+        private const val MAX_MISSPELLED_SEGMENTATIONS = 4
+        private const val MISSPELLED_SIZE = 3
+
+        /** How many syllables a piece counts as when looking for the shortest segmentations. */
+        private fun size(kind: InputSyllable.Kind) = if (kind == InputSyllable.Kind.MISSPELLED) MISSPELLED_SIZE else 1
 
         /** Parses a typed syllable, accepting Mandarin-pinyin initials such as `d` for `t`. */
         private fun parseTyped(s: String) = Romanization.parseSyllable(Romanization.respellPinyinInitial(s))

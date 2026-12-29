@@ -43,6 +43,8 @@
     <string name="settings_roman">Romanization</string>
     <string name="settings_fuzzy">Fuzzy matching</string>
     <string name="settings_fuzzy_desc">Accept spellings that merge these distinctions. Exact matches are still ranked first.</string>
+    <string name="settings_tolerate_misspelling">Offer close spellings and typing slips</string>
+    <string name="settings_tolerate_misspelling_desc">Also suggests words spelled nearly like your input, below exact matches. For strict, standard spelling, turn this and all the options below off.</string>
     <string name="fuzzy_o_oo_poj">o ⇄ o͘</string>
     <string name="fuzzy_o_oo_tailo">o ⇄ oo</string>
     <string name="fuzzy_nasal_poj">Optional nasalization (a ⇄ aⁿ)</string>

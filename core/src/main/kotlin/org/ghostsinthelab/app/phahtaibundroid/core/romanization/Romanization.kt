@@ -72,9 +72,11 @@ object Romanization {
     }
 
     /**
-     * Rewrites a typed syllable's Mandarin-pinyin initial as the Taigi one it usually stands for:
-     * `d` → `t`, `z`/`zh` → `ts`, `c`/`q` → `tsh`, `x` → `s`. None of these letters occur in POJ or
-     * Tâi-lô (POJ `ch` is left alone), so the rewrite never turns valid input into something else.
+     * Rewrites a typed syllable's Mandarin-pinyin or English-style initial as the Taigi one it
+     * usually stands for: `d` → `t`, `z`/`zh` → `ts`, `c`/`q` → `tsh`, `x`/`sh` → `s`, `r` → `j`,
+     * `v` → `b`, `f` → `h` (`hu` before a, e, i), `w` → `u`, `y` → `i`. No syllable in POJ or
+     * Tâi-lô starts like this (POJ `ch` is left alone), so the rewrite never turns valid input
+     * into something else.
      * Applied to typed input only, never to dictionary data.
      */
     fun respellPinyinInitial(text: String): String {
@@ -87,10 +89,19 @@ object Romanization {
             lower[0] == 'q' -> 1 to "tsh"
             lower[0] == 'x' -> 1 to "s"
             lower[0] == 'd' -> 1 to "t"
+            // Not a bare `sh`, which abbreviates two syllables.
+            lower.startsWith("sh") && lower.length > 2 -> 2 to "s"
+            lower[0] == 'r' -> 1 to "j"
+            lower[0] == 'v' -> 1 to "b"
+            lower[0] == 'f' -> 1 to if (lower.length > 1 && lower[1] in "aei") "hu" else "h"
+            lower.startsWith("wu") || lower.startsWith("wo") -> 1 to ""
+            lower[0] == 'w' -> 1 to "u"
+            lower.startsWith("yi") -> 1 to ""
+            lower[0] == 'y' -> 1 to "i"
             else -> return text
         }
-        val initial = if (text[0].isUpperCase()) replacement.replaceFirstChar { it.uppercaseChar() } else replacement
-        return initial + text.substring(length)
+        val respelled = replacement + text.substring(length)
+        return if (text[0].isUpperCase()) respelled.replaceFirstChar { it.uppercaseChar() } else respelled
     }
 
     /**

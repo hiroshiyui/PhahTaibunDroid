@@ -39,6 +39,8 @@
     <string name="settings_roman">羅馬字</string>
     <string name="settings_fuzzy">模糊比對</string>
     <string name="settings_fuzzy_desc">接受無分下跤這寡差別的拼法。完全相仝的結果猶原排代先。</string>
+    <string name="settings_tolerate_misspelling">提供相倚的拼法佮拍毋著字的候選詞</string>
+    <string name="settings_tolerate_misspelling_desc">嘛會佇完全相仝的結果後壁，列出拼法相倚的詞。若欲嚴格的標準拼法，請共這項佮下跤所有的選項關掉。</string>
     <string name="fuzzy_o_oo_poj">o ⇄ o͘</string>
     <string name="fuzzy_o_oo_tailo">o ⇄ oo</string>
     <string name="fuzzy_nasal_poj">鼻化音會當省略（a ⇄ aⁿ）</string>

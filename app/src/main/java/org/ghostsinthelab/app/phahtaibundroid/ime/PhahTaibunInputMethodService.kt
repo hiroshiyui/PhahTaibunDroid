@@ -150,8 +150,8 @@ class PhahTaibunInputMethodService : InputMethodService(), LifecycleOwner, Saved
         state.mode = prefs.outputMode
         state.system = prefs.romanSystem
         // Settings may have changed while we were hidden.
-        composer?.takeIf { it.engine.lexicon.rules != prefs.fuzzyRules }?.let {
-            // Fuzzy rules changed: show the loading state until the index is rebuilt for them.
+        composer?.takeIf { it.engine.lexicon.rules != prefs.fuzzyRules || it.engine.tolerant != prefs.tolerateMisspelling }?.let {
+            // Matching settings changed: show the loading state until the engine is rebuilt for them.
             state.ready = false
             lifecycleScope.launch { loadEngine() }
         }
@@ -208,7 +208,8 @@ class PhahTaibunInputMethodService : InputMethodService(), LifecycleOwner, Saved
 
     private suspend fun loadEngine() {
         val lexicon = LexiconRepository.get(this, prefs.fuzzyRules)
-        val engine = CandidateEngine(lexicon, gatedHistory)
+        val tolerant = prefs.tolerateMisspelling
+        val engine = withContext(Dispatchers.Default) { CandidateEngine(lexicon, gatedHistory, tolerant) }
         composer?.let { it.engine = engine; it.refresh() }
             ?: run { composer = Composer(engine, state.system, state.mode, gatedHistory) }
         state.ready = true

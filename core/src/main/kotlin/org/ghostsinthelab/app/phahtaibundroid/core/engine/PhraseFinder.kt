@@ -20,6 +20,7 @@ import kotlin.math.ln
 internal class PhraseFinder(
     private val lexicon: Lexicon,
     private val history: UserHistory,
+    private val tolerance: SpellingTolerance,
 ) {
     private val bigrams: Bigrams = lexicon.bigrams
     private val totalWeight: Double = lexicon.entries.sumOf { it.weight.toLong() }.toDouble().coerceAtLeast(1.0)
@@ -35,9 +36,10 @@ internal class PhraseFinder(
 
     /**
      * The best word sequence covering all of [input], or `null` if some span has no entry.
-     * [context] is the word before the input, if known.
+     * [context] is the word before the input, if known. With [tolerant], nearly matching words may
+     * be used too, at the cost of their deviations.
      */
-    fun best(input: List<InputSyllable>, context: LexiconEntry?): Phrase? {
+    fun best(input: List<InputSyllable>, context: LexiconEntry?, tolerant: Boolean = false): Phrase? {
         val n = input.size
         if (n == 0 || input.any { it.kind == InputSyllable.Kind.UNKNOWN }) return null
         val beams = Array(n + 1) { ArrayList<State>(BEAM) }
@@ -46,7 +48,7 @@ internal class PhraseFinder(
             val from = beams[i]
             if (from.isEmpty()) continue
             for (j in i + 1..minOf(n, i + MAX_WORD_SYLLABLES)) {
-                val edges = edges(input.subList(i, j)).ifEmpty {
+                val edges = edges(input.subList(i, j), tolerant).ifEmpty {
                     // A syllable that is no word by itself is kept as romanization, so a phrase
                     // can still be formed; with weight 0 it costs a lot.
                     if (j == i + 1 && input[i].kind == InputSyllable.Kind.COMPLETE) listOf(Edge(romanEntry(input[i]), 0.0)) else emptyList()
@@ -92,7 +94,18 @@ internal class PhraseFinder(
     }
 
     /** Entries spelled like [span], with their spelling, tone and history adjustments, best first. */
-    private fun edges(span: List<InputSyllable>): List<Edge> {
+    private fun edges(span: List<InputSyllable>, tolerant: Boolean): List<Edge> {
+        val edges = ArrayList<Edge>()
+        for (entry in exactEntries(span)) edges += Edge(entry, (adjustment(entry, span) ?: continue).toDouble())
+        if (tolerant) for (near in tolerance.lookup(span, EDGE_KEEP)) {
+            edges += Edge(near.entry, (adjustment(near.entry, span) ?: continue).toDouble() - near.cost)
+        }
+        // Edge scores omit the language model, which is applied per transition; rank with it here.
+        edges.sortByDescending { it.score + SCALE * ln(unigram(it.entry)) }
+        return if (edges.size > EDGE_KEEP) edges.subList(0, EDGE_KEEP) else edges
+    }
+
+    private fun exactEntries(span: List<InputSyllable>): List<LexiconEntry> {
         val last = span.last()
         if (span.subList(0, span.size - 1).any { it.kind != InputSyllable.Kind.COMPLETE }) return emptyList()
         val entries = if (last.kind == InputSyllable.Kind.PARTIAL) {
@@ -100,15 +113,7 @@ internal class PhraseFinder(
         } else {
             lexicon.lookup(span.map { it.loose })
         }
-        if (entries.isEmpty()) return emptyList()
-        val edges = ArrayList<Edge>(minOf(entries.size, EDGE_SCAN))
-        for (entry in entries.take(EDGE_SCAN)) {
-            val adjustment = adjustment(entry, span) ?: continue
-            edges += Edge(entry, adjustment.toDouble())
-        }
-        // Edge scores omit the language model, which is applied per transition; rank with it here.
-        edges.sortByDescending { it.score + SCALE * ln(unigram(it.entry)) }
-        return if (edges.size > EDGE_KEEP) edges.subList(0, EDGE_KEEP) else edges
+        return entries.take(EDGE_SCAN)
     }
 
     /** Spelling, tone and history adjustments, mirroring [CandidateEngine]; `null` if unusable. */
@@ -154,6 +159,10 @@ internal class PhraseFinder(
     companion object {
         /** Score points per unit of natural-log probability (as for weights in [CandidateEngine]). */
         const val SCALE = 30.0
+
+        /** What a word's [weight] is worth, for comparing words with each other. */
+        fun weightScore(weight: Int): Double = SCALE * ln(1.0 + weight)
+
         private const val UNIGRAM_SHARE = 0.6
         private const val MAX_CONTEXT_BONUS = 300
         private const val MAX_WORD_SYLLABLES = 6

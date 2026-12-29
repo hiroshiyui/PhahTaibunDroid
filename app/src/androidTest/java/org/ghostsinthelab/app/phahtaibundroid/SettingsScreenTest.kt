@@ -60,6 +60,14 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun togglingSpellingTolerancePersists() {
+        val wasOn = prefs.tolerateMisspelling
+        compose.onNode(hasText(string(R.string.settings_fuzzy)) and isSelectable()).performClick()
+        compose.onNode(hasText(string(R.string.settings_tolerate_misspelling)) and isToggleable()).performScrollTo().performClick()
+        assertEquals(!wasOn, prefs.tolerateMisspelling)
+    }
+
+    @Test
     fun fuzzyLabelsFollowTheChosenSystem() {
         choice(R.string.settings_poj).performScrollTo().performClick()
         compose.onNode(hasText(string(R.string.fuzzy_aspiration_poj)) and isToggleable()).performScrollTo()

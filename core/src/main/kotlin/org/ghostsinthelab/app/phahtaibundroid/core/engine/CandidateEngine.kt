@@ -69,14 +69,17 @@ interface UserHistory {
  * up first so whole-input matches outrank partial ones (which the user selects piece by piece).
  * A pure romanization candidate of the whole input is always included so out-of-dictionary
  * words can still be typed. Abbreviated (`tg`) and wildcard (`s?ah`) syllables are matched by
- * pattern and rank below fully spelled matches.
+ * pattern and rank below fully spelled matches. Nearly matching words (see [SpellingTolerance])
+ * are offered too, below any word spelled as typed, unless [tolerant] is off.
  */
 class CandidateEngine(
     val lexicon: Lexicon,
     private val history: UserHistory = UserHistory.None,
+    val tolerant: Boolean = true,
 ) {
-    private val segmenter = Segmenter(lexicon)
-    private val phrases = PhraseFinder(lexicon, history)
+    private val tolerance = SpellingTolerance(lexicon, tolerant)
+    private val segmenter = Segmenter(lexicon, tolerance)
+    private val phrases = PhraseFinder(lexicon, history, tolerance)
 
     fun segment(raw: String): List<List<InputSyllable>> = segmenter.segment(raw)
 
@@ -87,19 +90,23 @@ class CandidateEngine(
     fun candidates(raw: String, limit: Int = 80, context: LexiconEntry? = null): List<Candidate> {
         val segmentations = segmenter.segment(raw)
         if (segmentations.isEmpty()) return emptyList()
-        val best = HashMap<String, Candidate>()
+        // Ordered, so that equal scores stay in dictionary order whatever else is offered.
+        val best = LinkedHashMap<String, Candidate>()
         fun offer(c: Candidate) {
             val key = "${c.hanlo}\u0000${c.numeric}\u0000${c.consumed}"
             val existing = best[key]
             if (existing == null || existing.score < c.score) best[key] = c
         }
 
-        val fewestSyllables = segmentations.minOf { it.size }
+        // Misspelled readings don't make the others look long.
+        val fewestSyllables = (segmentations.filterNot(::isMisspelled).ifEmpty { segmentations }).minOf { it.size }
+        fun segPenalty(seg: List<InputSyllable>) = (seg.size - fewestSyllables).coerceAtLeast(0) * EXTRA_SYLLABLE_PENALTY +
+            if (isMisspelled(seg)) MISSPELLED_PENALTY else 0
         for (seg in segmentations) {
-            val segPenalty = (seg.size - fewestSyllables) * EXTRA_SYLLABLE_PENALTY
+            val segPenalty = segPenalty(seg)
             for (k in seg.size downTo 1) {
                 val prefix = seg.subList(0, k)
-                if (prefix.any { it.kind == InputSyllable.Kind.UNKNOWN }) continue
+                if (prefix.any { it.kind == InputSyllable.Kind.UNKNOWN || it.kind == InputSyllable.Kind.MISSPELLED }) continue
                 val abbreviated = prefix.any { it.kind == InputSyllable.Kind.INITIAL }
                 val wildcard = prefix.any { it.kind == InputSyllable.Kind.WILDCARD }
                 // A single abbreviated syllable would match far too much to be useful.
@@ -128,23 +135,74 @@ class CandidateEngine(
         }
         // Multi-word conversions of the whole input, unless much less likely than a single word.
         // Abbreviated and wildcard input stays with single-word matches.
-        val phrases = segmentations
+        val exactPhrases = segmentations
             .filter { seg -> seg.none { it.kind == InputSyllable.Kind.INITIAL || it.kind == InputSyllable.Kind.WILDCARD } }
             .take(PHRASE_SEGMENTATIONS).mapNotNull { seg ->
-            phraseCandidate(seg, context, FULL_MATCH - (seg.size - fewestSyllables) * EXTRA_SYLLABLE_PENALTY)
+            phraseCandidate(phrases.best(seg, context), seg, FULL_MATCH - segPenalty(seg))
         }.sortedByDescending { it.score }
-        if (phrases.isNotEmpty()) {
-            val bestWord = best.values.filter { it.entries.size == 1 && it.consumed == raw.length }.maxOfOrNull { it.score }
-            val floor = maxOf(bestWord ?: Int.MIN_VALUE, phrases.first().score) - PHRASE_MARGIN
-            phrases.filter { it.score >= floor }.take(MAX_PHRASES).forEach(::offer)
+        val bestWord = best.values.filter { it.entries.size == 1 && it.consumed == raw.length }.maxOfOrNull { it.score }
+        if (exactPhrases.isNotEmpty()) {
+            val floor = maxOf(bestWord ?: Int.MIN_VALUE, exactPhrases.first().score) - PHRASE_MARGIN
+            exactPhrases.filter { it.score >= floor }.take(MAX_PHRASES).forEach(::offer)
         }
-        // Abbreviations have no romanization of their own; show those as typed.
-        offer(romanCandidate(raw, segmentations.firstOrNull { seg -> seg.none { it.kind == InputSyllable.Kind.INITIAL } }))
+        val bestPhrase = exactPhrases.firstOrNull()?.score
+        val (misspelled, spelled) = segmentations.partition(::isMisspelled)
+        val nearSegmentations = spelled.filter { it.size <= fewestSyllables }.take(NEAR_SEGMENTATIONS) + misspelled.take(NEAR_SEGMENTATIONS)
+        if (tolerant) for ((i, seg) in nearSegmentations.withIndex()) {
+            nearCandidates(seg, FULL_MATCH - segPenalty(seg), bestWord, bestPhrase, i == 0 || seg === misspelled.firstOrNull(), context).forEach(::offer)
+        }
+        // Abbreviations and misspellings have no romanization of their own; show those as typed.
+        offer(romanCandidate(raw, segmentations.firstOrNull { seg -> seg.none { it.kind == InputSyllable.Kind.INITIAL } && !isMisspelled(seg) }))
         val ranked = best.values.sortedByDescending { it.score }
         // Exactly toned input: words agreeing with every typed tone, then the input as typed, then the rest.
         val literal = ranked.firstOrNull { it.literal } ?: return ranked.take(limit)
         val (agreeing, rest) = (ranked - literal).partition { it.consumed == raw.length && !it.toneConflict }
         return (agreeing + literal + rest).take(limit)
+    }
+
+    private fun isMisspelled(seg: List<InputSyllable>) = seg.any { it.kind == InputSyllable.Kind.MISSPELLED }
+
+    /**
+     * Words, and one phrase if [withPhrase], spelled nearly like [seg] or its beginning. They stay
+     * below the best word spelled as typed (scored [bestWord]), and below the best phrase spelled as
+     * typed ([bestPhrase]) unless clearly likelier. A word the user has chosen before may outrank both.
+     */
+    private fun nearCandidates(
+        seg: List<InputSyllable>,
+        coverage: Int,
+        bestWord: Int?,
+        bestPhrase: Int?,
+        withPhrase: Boolean,
+        context: LexiconEntry?,
+    ): List<Candidate> {
+        /** How far [score] must be lowered to respect the matches spelled as typed. */
+        fun excess(score: Int): Int = maxOf(
+            if (bestWord != null) score - (bestWord - 1) else 0,
+            if (bestPhrase != null && score < bestPhrase + NEAR_MARGIN) score - (bestPhrase - 1) else 0,
+            0,
+        )
+        val found = ArrayList<Candidate>()
+        for (k in seg.size downTo 1) {
+            val whole = k == seg.size
+            val prefix = seg.subList(0, k)
+            val base = if (whole) coverage else PARTIAL_MATCH_PER_SYLLABLE * k
+            val near = tolerance.lookup(prefix, if (whole) NEAR_LIMIT else NEAR_PREFIX_LIMIT)
+                .mapNotNull { word -> fromEntry(word.entry, prefix, base - word.cost, context)?.let { word to it } }
+            // Lower all by the same amount, to keep their order.
+            val excess = if (whole) near.maxOfOrNull { (_, candidate) -> excess(candidate.score) } ?: 0 else 0
+            for ((word, candidate) in near) {
+                val outranks = (bestWord == null && bestPhrase != null && candidate.score >= bestPhrase + NEAR_MARGIN) ||
+                    history.boost(word.entry.hanlo, word.entry.romanization) > 0
+                found += if (excess == 0 || outranks) candidate else {
+                    fromEntry(word.entry, prefix, base - word.cost - excess, context) ?: continue
+                }
+            }
+        }
+        if (withPhrase && seg.any { it.tone == Syllable.TONE_UNSPECIFIED }) {
+            phraseCandidate(phrases.best(seg, context, tolerant = true), seg, coverage)
+                ?.takeIf { excess(it.score) == 0 }?.let(found::add)
+        }
+        return found
     }
 
     private fun fromEntry(entry: LexiconEntry, input: List<InputSyllable>, coverage: Int, context: LexiconEntry?): Candidate? {
@@ -217,14 +275,12 @@ class CandidateEngine(
     }
 
     /**
-     * The most likely multi-word conversion of the whole of [input] (see [PhraseFinder]), or
-     * `null` if there is none or it is a single entry (already offered by itself). Words are
+     * The candidate for [phrase], a multi-word conversion of the whole of [input] (see
+     * [PhraseFinder]), or `null` if it is a single entry (already offered by itself). Words are
      * joined with spaces in romanization; in Hàn-lô only between two romanized words.
      */
-    private fun phraseCandidate(input: List<InputSyllable>, context: LexiconEntry?, coverage: Int): Candidate? {
-        if (input.size < 2) return null
-        val phrase = phrases.best(input, context) ?: return null
-        val words = phrase.entries
+    private fun phraseCandidate(phrase: PhraseFinder.Phrase?, input: List<InputSyllable>, coverage: Int): Candidate? {
+        val words = phrase?.entries ?: return null
         if (words.size < 2) return null
         val syllables = words.map { it.syllables() }
         val hanlo = joinHanlo(words.map { it.hanlo })
@@ -346,6 +402,15 @@ class CandidateEngine(
         private const val ABBREVIATION_PENALTY = 3_000
         private const val WILDCARD_PENALTY = 1_000
         private const val PARTIAL_PATTERN_DIVISOR = 10
+
+        /** Below any abbreviation: a misspelled syllable is only guessed at in unsegmentable input. */
+        private const val MISSPELLED_PENALTY = 3_500
+        private const val NEAR_SEGMENTATIONS = 4
+
+        /** A near match must score this much above the best exact phrase to outrank it. */
+        private const val NEAR_MARGIN = 250
+        private const val NEAR_LIMIT = 6
+        private const val NEAR_PREFIX_LIMIT = 3
         private const val PHRASE_SEGMENTATIONS = 4
         private const val MAX_PHRASES = 2
 
