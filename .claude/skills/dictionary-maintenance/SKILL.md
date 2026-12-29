@@ -44,7 +44,7 @@ You are maintaining the dictionary of Phah Taibun Droid. `app/src/main/assets/le
    python3 -I scripts/import-wiktionary-words.py <kaikki .jsonl.gz> <kautian.ods>
    ./gradlew :tools:dictbuilder:buildLexicon
    ```
-   If the Taihoa or iTaigi data changed as well, run `buildLexicon` once before importing, so that the import knows what is missing.
+   `fetch-lexicon-sources.sh` pins the Taihoa and iTaigi data to a commit and checksums; update those there. If that data changed as well, run `buildLexicon` once before importing, so that the import knows what is missing.
 4. Look at `git diff --stat` and a random sample of the added lines. Lines should normally only be added; explain any that are removed. Without a corpus in `data/sources/icorpus/`, `bigrams.tsv` stays header-only.
 5. Continue with **Check the result**.
 

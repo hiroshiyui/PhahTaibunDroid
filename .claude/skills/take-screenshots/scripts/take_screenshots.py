@@ -43,6 +43,10 @@ SETTINGS_XML = """<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 """
 
 
+# The settings tab with the text field (`settings_try`; the script sets the UI to English).
+TRY_TAB = "Try it"
+
+
 class Abort(Exception):
     pass
 
@@ -188,12 +192,14 @@ def main():
             if not app_on_top():
                 dev.shell(f"am start -W -n {ACTIVITY}")
                 return None
-            for window, kind in dev.windows():
-                if kind == "TYPE_APPLICATION":
-                    for n in window.iter("node"):
-                        if n.get("class") == "android.widget.EditText" and n.get("package") == PACKAGE:
-                            return n
-            dev.shell("input swipe 540 1700 540 500 200")
+            nodes = [n for window, kind in dev.windows() if kind == "TYPE_APPLICATION"
+                     for n in window.iter("node") if n.get("package") == PACKAGE]
+            for n in nodes:
+                if n.get("class") == "android.widget.EditText":
+                    return n
+            for n in nodes:
+                if n.get("text") == TRY_TAB:
+                    dev.shell("input tap %d %d" % centre(n))
             return None
         field = wait_for("the Try it field", find_field, timeout=20, interval=0.2)
         dev.shell("input tap %d %d" % centre(field))
@@ -274,7 +280,8 @@ def main():
         if had_history:
             dev.run_as(f"mv {HISTORY}.screenshots {HISTORY}", check=False)
         dev.shell(f"cmd locale set-app-locales {PACKAGE} --locales '{previous_locale}'", check=False)
-        if previous_ime and previous_ime != "null" and previous_ime != IME:
+        # Even if it was ours: force-stopping a selected IME makes Android select another one.
+        if previous_ime and previous_ime != "null":
             dev.shell(f"ime set {previous_ime}", check=False)
         if previous_show in ("0", "1"):
             dev.shell(f"settings put secure show_ime_with_hard_keyboard {previous_show}", check=False)

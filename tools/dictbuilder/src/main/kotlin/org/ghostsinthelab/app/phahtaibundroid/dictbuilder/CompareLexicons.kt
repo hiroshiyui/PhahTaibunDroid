@@ -17,7 +17,10 @@ object CompareLexicons {
 
     @JvmStatic
     fun main(args: Array<String>) {
-        val oldEntries = File(args[0]).inputStream().use(Lexicon::readEntries)
+        require(args[0].isNotEmpty()) { "which lexicon to compare with? Pass -Pold=<old lexicon.tsv>" }
+        val oldFile = File(args[0])
+        require(oldFile.isFile) { "${oldFile.absolutePath} not found; -Pold takes an absolute path" }
+        val oldEntries = oldFile.inputStream().use(Lexicon::readEntries)
         val newEntries = File(args[1]).inputStream().use(Lexicon::readEntries)
         val old = CandidateEngine(Lexicon(oldEntries))
         val new = CandidateEngine(Lexicon(newEntries))
