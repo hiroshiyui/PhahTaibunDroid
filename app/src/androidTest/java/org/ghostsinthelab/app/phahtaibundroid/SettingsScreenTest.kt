@@ -38,6 +38,8 @@ class SettingsScreenTest {
     /** A radio choice; matched with its role, as a section title may share the label. */
     private fun choice(@StringRes label: Int) = compose.onNode(hasText(string(label)) and isSelectable())
 
+    private fun openTab(@StringRes label: Int) = choice(label).performClick()
+
     @After
     fun tearDown() {
         snapshot.restore()
@@ -48,6 +50,7 @@ class SettingsScreenTest {
         val rule = FuzzyRule.ASPIRATION
         val wasOn = rule in prefs.fuzzyRules
         val label = if (prefs.romanSystem == RomanSystem.POJ) R.string.fuzzy_aspiration_poj else R.string.fuzzy_aspiration_tailo
+        openTab(R.string.settings_fuzzy)
         val row = compose.onNode(hasText(string(label)) and isToggleable()).performScrollTo()
         if (wasOn) row.assertIsOn() else row.assertIsOff()
 
@@ -62,7 +65,7 @@ class SettingsScreenTest {
     @Test
     fun togglingSpellingTolerancePersists() {
         val wasOn = prefs.tolerateMisspelling
-        compose.onNode(hasText(string(R.string.settings_fuzzy)) and isSelectable()).performClick()
+        openTab(R.string.settings_fuzzy)
         compose.onNode(hasText(string(R.string.settings_tolerate_misspelling)) and isToggleable()).performScrollTo().performClick()
         assertEquals(!wasOn, prefs.tolerateMisspelling)
     }
@@ -70,9 +73,12 @@ class SettingsScreenTest {
     @Test
     fun fuzzyLabelsFollowTheChosenSystem() {
         choice(R.string.settings_poj).performScrollTo().performClick()
+        openTab(R.string.settings_fuzzy)
         compose.onNode(hasText(string(R.string.fuzzy_aspiration_poj)) and isToggleable()).performScrollTo()
         compose.onAllNodes(hasText(string(R.string.fuzzy_aspiration_tailo))).assertCountEquals(0)
+        openTab(R.string.settings_tab_general)
         choice(R.string.settings_tailo).performScrollTo().performClick()
+        openTab(R.string.settings_fuzzy)
         compose.onNode(hasText(string(R.string.fuzzy_ue_e_tailo)) and isToggleable()).performScrollTo()
         compose.onAllNodes(hasText(string(R.string.fuzzy_ue_e_poj))).assertCountEquals(0)
     }

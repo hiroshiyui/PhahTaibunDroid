@@ -59,6 +59,8 @@ class PhahTaibunInputMethodServiceTest {
         prefs.romanSystem = RomanSystem.TAILO
         // Rankings below assume the default fuzzy rules, whatever the device was left with.
         prefs.fuzzyRules = FuzzyRule.DEFAULTS
+        prefs.tolerateMisspelling = true
+        openTab(R.string.settings_try)
         showKeyboard()
         // The hint replaces the loading message once the lexicon is ready.
         assertTrue(
@@ -76,6 +78,7 @@ class PhahTaibunInputMethodServiceTest {
 
     @Test
     fun setupStepsShowDone() {
+        openTab(R.string.settings_tab_general)
         scrollTo(By.text("✓ " + string(R.string.settings_enable)), Direction.UP)
         scrollTo(By.text("✓ " + string(R.string.settings_select)), Direction.UP)
     }
@@ -85,6 +88,28 @@ class PhahTaibunInputMethodServiceTest {
         type("taigi")
         button("台語").click()
         awaitFieldText("台語")
+    }
+
+    @Test
+    fun nearSpellingAndSlipFindTheWord() {
+        type("dageho")
+        button("逐家好").click()
+        awaitFieldText("逐家好")
+        type("kmasia")
+        button("感謝").click()
+        awaitFieldText("逐家好感謝")
+    }
+
+    @Test
+    fun strictSpellingTakesEffectWhenTheKeyboardReturns() {
+        device.pressBack()
+        assertTrue(device.wait(Until.gone(By.desc(string(R.string.key_space))), TIMEOUT))
+        prefs.tolerateMisspelling = false
+        showKeyboard()
+        assertTrue(device.wait(Until.hasObject(By.text(string(R.string.keyboard_toggle_hint))), LOAD_TIMEOUT))
+        type("kmasia")
+        awaitFieldText("kmasia")
+        assertTrue(device.findObjects(By.text("感謝")).isEmpty())
     }
 
     @Test
@@ -136,6 +161,12 @@ class PhahTaibunInputMethodServiceTest {
             if (device.wait(Until.hasObject(space), TIMEOUT)) return
         }
         throw AssertionError("Keyboard did not appear")
+    }
+
+    private fun openTab(@StringRes label: Int) {
+        val tab = device.wait(Until.findObject(By.pkg(context.packageName).text(string(label))), TIMEOUT)
+            ?: throw AssertionError("Tab ${string(label)} not found")
+        tab.click()
     }
 
     /** The "Try it" field, scrolled into view (the keyboard may have covered it). */
