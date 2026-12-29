@@ -85,6 +85,7 @@ jobs:
         run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
 
       - name: Start the emulator
+        timeout-minutes: 18
         run: |
           # Lets this user use hardware virtualization; without it the emulator is far too slow.
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
@@ -92,12 +93,21 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
           (yes || true) | "$sdk/sdkmanager" --install emulator platform-tools "$SYSTEM_IMAGE" > /dev/null
+          # Said explicitly, so that avdmanager and the emulator agree on it whatever is set here.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$sdk/avdmanager" create avd --name ci --package "$SYSTEM_IMAGE" --device pixel_6
           nohup "$ANDROID_HOME/emulator/emulator" -avd ci -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
-          "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          emulator=$!
+          trap 'status=$?; [ $status = 0 ] || tail -n 100 emulator.log; exit $status' EXIT
           # "System UI isn't responding" and the like, common on slow machines, would cover the app.
-          until "$ANDROID_HOME/platform-tools/adb" shell settings put global hide_error_dialogs 1 2> /dev/null; do sleep 2; done
+          deadline=$((SECONDS + 300))
+          until timeout 20 "$ANDROID_HOME/platform-tools/adb" shell settings put global hide_error_dialogs 1 2> /dev/null; do
+            kill -0 $emulator 2> /dev/null || { echo "::error::The emulator has stopped"; exit 1; }
+            [ $SECONDS -lt $deadline ] || { echo "::error::The emulator did not start in 5 minutes"; exit 1; }
+            sleep 2
+          done
           scripts/wait-for-device.sh -t 600
           for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
             "$ANDROID_HOME/platform-tools/adb" shell settings put global $scale 0
