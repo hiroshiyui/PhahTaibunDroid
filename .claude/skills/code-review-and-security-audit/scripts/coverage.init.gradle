@@ -1,0 +1,11 @@
+// Adds JaCoCo to one Gradle run (-I), so the project's own build stays free of it. See coverage.sh.
+allprojects { p ->
+    p.plugins.withId('java') {
+        p.apply plugin: 'jacoco'
+        p.jacoco.toolVersion = '0.8.14'
+        p.tasks.named('jacocoTestReport') { reports { xml.required = true; html.required = true } }
+    }
+    p.plugins.withId('com.android.application') {
+        p.android.buildTypes.debug.enableAndroidTestCoverage = true
+    }
+}

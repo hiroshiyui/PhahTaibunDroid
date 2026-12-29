@@ -156,6 +156,12 @@ JUnit 4
   https://junit.org/junit4/
   https://www.eclipse.org/legal/epl-v10.html
 
+JaCoCo (downloaded by Gradle when measuring test coverage)
+  Copyright Mountainminds GmbH & Co. KG and Contributors
+  License: Eclipse Public License 2.0
+  https://www.jacoco.org/jacoco/
+  https://www.eclipse.org/legal/epl-2.0/
+
 AndroidX Test (JUnit extensions, Espresso, UI Automator)
   Copyright The Android Open Source Project
   License: Apache License, Version 2.0

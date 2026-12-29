@@ -1,6 +1,6 @@
 ---
 name: code-review-and-security-audit
-description: Review code for quality, correctness, and security vulnerabilities. Use when the user asks to review code, audit for security issues, or check for bugs and anti-patterns.
+description: Review code for quality, correctness, security vulnerabilities, and test coverage. Use when the user asks to review code, audit for security issues, check for bugs and anti-patterns, or evaluate test coverage.
 argument-hint: file path, component name, or scope of review
 ---
 
@@ -10,10 +10,11 @@ You are performing code review and security auditing for Phah Taibun Droid.
 
 ## Scope
 
-This skill covers two complementary concerns:
+This skill covers three complementary concerns:
 
 1. **Code Review** — correctness, readability, maintainability, and adherence to project conventions.
 2. **Security Audit** — identifying vulnerabilities, unsafe patterns, and potential attack surfaces.
+3. **Test Coverage** — finding important behaviour that no test would notice breaking.
 
 ## Review Checklist
 
@@ -75,27 +76,51 @@ The romanization and matching logic is the heart of this project. Pay special at
 - Dependencies: check for known vulnerabilities in third-party libraries.
 - Dictionary tooling (`tools/dictbuilder`) parses downloaded third-party data: check that malformed input is rejected rather than trusted.
 
+### Test Coverage
+
+Measure it, then judge what the gaps mean. The scripts add JaCoCo to that one run only; the project's build files stay as they are:
+
+```bash
+.claude/skills/code-review-and-security-audit/scripts/coverage.sh         # :core and :tools:dictbuilder, seconds
+.claude/skills/code-review-and-security-audit/scripts/coverage.sh --app   # :app, on a running emulator, minutes; never a phone
+```
+
+- **Judge by risk, not by percentage.** There is no target figure. A missed line in the privacy or commit path matters; a missed debug message or generated accessor doesn't.
+- **Covered is not tested.** A line may run without any assertion about its result. For essential behaviour, check that a test would fail if it broke.
+- **Essential behaviour** that must stay tested:
+  - Password, address, email and number fields bypass composition, get exactly the characters on the keys, and never reach the word history; neither do fields with `IME_FLAG_NO_PERSONALIZED_LEARNING`.
+  - `consumed` offsets stay within the raw input, and committing always ends the composition.
+  - POJ and Tâi-lô both survive render → parse for every syllable of the lexicon.
+  - Word history is neither lost nor overwritten when loading or saving fails.
+  - The dictionary build: weights, rejected rows, source credits, and files that are missing or malformed.
+  - Settings: defaults, and stored values the current version doesn't know.
+- **Changed code**: a bug fix has a test that fails without it; new input logic is in `:core` with JVM tests.
+- **Test quality**: no fixed sleeps, a fixed seed for random input, limits on time that a slow machine still meets, and settings and the default keyboard restored afterwards.
+- **What CI runs** (`.github/workflows/`): a test that isn't run there only helps those who run it by hand. The instrumented tests need an emulator and are only compiled there.
+
 ## Output Format
 
 Report findings using this structure:
 
 ### Critical / High
 
-Issues that must be fixed — security vulnerabilities, crashes, data loss risks.
+Issues that must be fixed — security vulnerabilities, crashes, data loss risks. A missing test is not one of these; the bug it would have caught may be.
 
 ### Medium
 
-Issues that should be fixed — logic bugs, thread safety concerns, code smell.
+Issues that should be fixed — logic bugs, thread safety concerns, code smell, essential behaviour without a test.
 
 ### Low / Informational
 
-Suggestions for improvement — style, readability, minor optimizations.
+Suggestions for improvement — style, readability, minor optimizations, other coverage gaps.
 
 For each finding, include:
 - **File and line number** (e.g., `Segmenter.kt:42`)
 - **Description** of the issue
 - **Impact** — what could go wrong
 - **Recommendation** — how to fix it, with code if appropriate
+
+End with a short **Test Coverage** section: lines and branches covered per module, the gaps that matter and the test each one needs, and what was not measured (for example `:app` without an emulator).
 
 ## How to Run
 
@@ -115,5 +140,6 @@ For a full audit, systematically review:
 6. Configuration (`AndroidManifest.xml`, `res/xml/method.xml`, `app/src/main/keepRules/`)
 7. Dictionary tooling (`tools/dictbuilder/`)
 8. Dependencies (`gradle/libs.versions.toml`)
+9. Test coverage of all three modules, and what CI runs
 
 ## Task: $ARGUMENTS

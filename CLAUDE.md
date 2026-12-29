@@ -12,6 +12,8 @@ Phah Taibun Droid (拍台文) is an Android IME for Taigi (台語, Taiwanese Hok
 ./gradlew :core:test                    # engine unit tests (pure JVM, fast) — most logic lives here
 ./gradlew :core:test --tests "org.ghostsinthelab.app.phahtaibundroid.core.EngineTest"            # one class
 ./gradlew :core:test --tests "org.ghostsinthelab.app.phahtaibundroid.core.EngineTest.convertsUnseparatedInput"
+./gradlew :tools:dictbuilder:test       # dictionary builder tests
+.claude/skills/code-review-and-security-audit/scripts/coverage.sh   # test coverage of both; with --app, of :app on an emulator
 ./gradlew :app:assembleDebug            # APK → app/build/outputs/apk/debug/org.ghostsinthelab.app.phahtaibundroid_v<ver>-debug.apk
 ./gradlew :app:lintDebug
 ./gradlew bumpPatchVersion              # versionCode+1, patch+1 in app/build.gradle.kts
