@@ -7,6 +7,9 @@ import org.ghostsinthelab.app.phahtaibundroid.core.engine.FrequencyHistory
 import org.ghostsinthelab.app.phahtaibundroid.core.lexicon.Bigrams
 import org.ghostsinthelab.app.phahtaibundroid.core.lexicon.Lexicon
 import org.ghostsinthelab.app.phahtaibundroid.core.romanization.FuzzyRule
+import org.ghostsinthelab.app.phahtaibundroid.core.romanization.RomanSystem
+import org.ghostsinthelab.app.phahtaibundroid.core.romanization.Romanization
+import org.ghostsinthelab.app.phahtaibundroid.core.romanization.Syllable
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -121,6 +124,20 @@ class LexiconAssetTest {
             val perCall = (System.nanoTime() - start) / 10 / 1_000_000
             println("$raw: $perCall ms per lookup → ${engine.candidates(raw).take(5).map { it.hanlo ?: it.tailo }}")
             assertTrue("$raw too slow: $perCall ms", perCall < 200)
+        }
+    }
+
+    @Test
+    fun everySyllableSurvivesRenderingInBothSystems() {
+        val syllables = engine.lexicon.entries.flatMap { it.syllables() }.map { Syllable(it.base, it.withImplicitTone().tone) }.toSet()
+        assertTrue("${syllables.size}", syllables.size > 2000)
+        for (system in RomanSystem.entries) {
+            val changed = syllables.mapNotNull { syllable ->
+                val text = Romanization.render(syllable, system)
+                val parsed = Romanization.parseSyllable(text)?.withImplicitTone()
+                "$syllable → $text → $parsed".takeIf { parsed?.base != syllable.base || parsed.tone != syllable.tone }
+            }
+            assertEquals("$system", emptyList<String>(), changed)
         }
     }
 

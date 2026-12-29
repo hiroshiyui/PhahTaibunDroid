@@ -33,6 +33,8 @@ import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.StringWriter
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * End to end through the real input method: the IME is selected system-wide, the "Try it" field
@@ -185,6 +187,104 @@ class PhahTaibunInputMethodServiceTest {
         poll("New line") { editorText(field).takeIf { it == "\n" } }
     }
 
+    @Test
+    fun incognitoFieldsTeachNothing() {
+        val history = HistoryRepository.history(context)
+        val before = history.boost("台語", "Tai5-gi2")
+        openEditor(InputType.TYPE_CLASS_TEXT, EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING).let { field ->
+            type("taigi")
+            button("台語").click()
+            awaitText(field, "台語")
+        }
+        assertEquals(before, history.boost("台語", "Tai5-gi2"))
+
+        // The same choice elsewhere is learned.
+        openEditor(InputType.TYPE_CLASS_TEXT).let { field ->
+            type("taigi")
+            button("台語").click()
+            awaitText(field, "台語")
+        }
+        assertTrue(history.boost("台語", "Tai5-gi2") > before)
+    }
+
+    @Test
+    fun passwordsAreNeitherConvertedNorLearned() {
+        val history = HistoryRepository.history(context)
+        val before = StringWriter().also { history.save(it) }.toString()
+        val field = openEditor(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        type("taigi")
+        button("-").click()
+        keyDescribed(R.string.key_space).click()
+        awaitText(field, "taigi- ")
+        assertEquals(before, StringWriter().also { history.save(it) }.toString())
+    }
+
+    @Test
+    fun numberFieldsOpenWithSymbols() {
+        openEditor(InputType.TYPE_CLASS_NUMBER)
+        keyDescribed(R.string.key_layer_letters)
+        openEditor(InputType.TYPE_CLASS_TEXT)
+        keyDescribed(R.string.key_layer_symbols)
+    }
+
+    @Test
+    fun movingTheCursorKeepsTheTextAndEndsTheComposition() {
+        val field = openEditor(InputType.TYPE_CLASS_TEXT)
+        type("taigi")
+        awaitText(field, "tai-gi")
+        activity.scenario.onActivity { field.setSelection(0) }
+        // The candidates go away with the composition.
+        assertTrue(device.wait(Until.gone(By.text("台語")), TIMEOUT))
+        type("a")
+        awaitText(field, "atai-gi")
+        keyDescribed(R.string.key_delete).click()
+        awaitText(field, "tai-gi")
+    }
+
+    @Test
+    fun digitsAreTonesOnlyAfterASyllable() {
+        val field = openEditor(InputType.TYPE_CLASS_TEXT)
+        toneKey("5").click()
+        awaitText(field, "5")
+        type("tai")
+        toneKey("5").click()
+        awaitText(field, "5tâi")
+    }
+
+    @Test
+    fun questionMarkIsAWildcardOnlyWhileComposing() {
+        val field = openEditor(InputType.TYPE_CLASS_TEXT)
+        keyDescribed(R.string.key_layer_symbols).click()
+        button("?").click()
+        awaitText(field, "？")
+        keyDescribed(R.string.key_layer_letters).click()
+        type("s")
+        keyDescribed(R.string.key_layer_symbols).click()
+        button("?").click()
+        keyDescribed(R.string.key_layer_letters).click()
+        type("ah")
+        button("煞").click()
+        awaitText(field, "？煞")
+    }
+
+    @Test
+    fun enterCommitsFirstAndThenPerformsTheAction() {
+        val actions = CopyOnWriteArrayList<Int>()
+        val field = openEditor(InputType.TYPE_CLASS_TEXT, EditorInfo.IME_ACTION_SEARCH)
+        activity.scenario.onActivity {
+            field.setOnEditorActionListener { _, action, _ -> actions.add(action) }
+        }
+        type("taigi")
+        awaitText(field, "tai-gi")
+        keyDescribed(R.string.key_search).click()
+        // Composition committed: the candidates are gone and nothing was searched for yet.
+        assertTrue(device.wait(Until.gone(By.text("台語")), TIMEOUT))
+        assertEquals(emptyList<Int>(), actions)
+        keyDescribed(R.string.key_search).click()
+        poll("Editor action") { actions.toList().takeIf { it == listOf(EditorInfo.IME_ACTION_SEARCH) } }
+        awaitText(field, "tai-gi")
+    }
+
     /** Replaces the settings screen with a text field of the given kind, and focuses it. */
     private fun openEditor(inputType: Int, imeOptions: Int = EditorInfo.IME_ACTION_UNSPECIFIED): EditText {
         lateinit var field: EditText
@@ -196,7 +296,10 @@ class PhahTaibunInputMethodServiceTest {
                 setPadding(0, EDITOR_TOP, 0, 0)
                 addView(field)
             })
+            field.requestFocus()
         }
+        // The new content takes a moment to reach the accessibility tree UI Automator reads.
+        assertTrue("The text field did not appear", device.wait(Until.hasObject(By.clazz(EDIT_TEXT)), TIMEOUT))
         showKeyboard()
         // The keyboard may still be showing for the previous field.
         poll("Connection to the field") {
@@ -206,6 +309,12 @@ class PhahTaibunInputMethodServiceTest {
         }
         device.waitForIdle()
         return field
+    }
+
+    private fun awaitText(field: EditText, expected: String) {
+        val deadline = System.currentTimeMillis() + TIMEOUT
+        while (editorText(field) != expected && System.currentTimeMillis() < deadline) device.waitForIdle(POLL_INTERVAL)
+        assertEquals(expected, editorText(field))
     }
 
     private fun editorText(field: EditText): String {
@@ -254,6 +363,11 @@ class PhahTaibunInputMethodServiceTest {
      */
     private fun button(label: String): UiObject2 = poll("Button $label") {
         device.findObjects(By.clickable(true).hasChild(By.text(label))).singleOrNull { it.childCount == 1 }
+    }
+
+    /** A key of the tone row: a digit and a letter showing its tone mark. */
+    private fun toneKey(digit: String): UiObject2 = poll("Tone key $digit") {
+        device.findObjects(By.clickable(true).hasChild(By.text(digit))).singleOrNull()
     }
 
     private fun keyDescribed(@StringRes description: Int): UiObject2 =
