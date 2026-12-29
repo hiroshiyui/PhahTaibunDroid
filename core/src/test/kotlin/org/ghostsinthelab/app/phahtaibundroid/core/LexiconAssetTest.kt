@@ -109,6 +109,39 @@ class LexiconAssetTest {
         assertTopContains("ks", "見笑")
     }
 
+    /** However many longer words start with the same letter, they don't crowd out the short ones. */
+    @Test
+    fun firstLettersFindTheirCommonWords() {
+        val lexicon = engine.lexicon
+        for (letter in listOf("a", "b", "g", "h", "k", "l", "p", "s", "t")) {
+            val expected = lexicon.entries
+                .filter { it.romanization.none { c -> c == '-' || c == ' ' } && lexicon.loosen(it.syllables().single().base).startsWith(letter) }
+                .maxOf { it.weight }
+            assertEquals(letter, expected, lexicon.lookupPrefix(emptyList(), letter, 1).single().weight)
+        }
+    }
+
+    @Test
+    fun firstLettersOfferEverydayWords() {
+        for ((raw, word) in listOf(
+            "s" to "是", "k" to "去", "l" to "人", "g" to "我", "b" to "無", "i" to "伊", "h" to "好",
+            "u" to "有", "ts" to "食", "ch" to "食", "t" to "著",
+        )) assertEquals(raw, word, engine.candidates(raw).first().hanlo)
+        // Words with many translations in the dictionaries, but not that common.
+        for ((raw, rare) in listOf("k" to "激", "p" to "盤", "s" to "煞", "ts" to "chhoah")) {
+            val shown = engine.candidates(raw).take(5).map { it.hanlo }
+            assertTrue("$raw → $shown", rare !in shown)
+        }
+        // Every one-syllable word used to rank by its number of meanings.
+        for ((raw, word) in listOf("khi" to "去", "siunn" to "想", "liam" to "念", "bang" to "網", "ue" to "話", "tiann" to "定")) {
+            assertEquals(raw, word, engine.candidates(raw).first().hanlo)
+        }
+        assertTopContains("li", "你", within = 1)
+        assertTopContains("khah", "較")
+        assertTopContains("ti", "佇")
+        assertTopContains("beh", "欲")
+    }
+
     @Test
     fun wildcardInput() {
         assertTopContains("s?ah", "煞")
@@ -190,7 +223,7 @@ class LexiconAssetTest {
         assertTopContains("tagi", "台語")
         assertTopContains("kamsa", "感謝") // missing letter
         assertTopContains("kamisa", "感謝")
-        assertEquals("外", engine.candidates("gua").first().hanlo)
+        assertEquals("我", engine.candidates("gua").first().hanlo)
     }
 
     @Test

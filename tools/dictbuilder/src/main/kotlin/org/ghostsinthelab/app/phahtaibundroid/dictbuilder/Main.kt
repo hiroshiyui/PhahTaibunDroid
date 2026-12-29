@@ -50,16 +50,15 @@ private const val NEW_WORD_COHESION = 0.5
 private const val BIGRAM_MIN_COUNT = 2
 
 fun main(args: Array<String>) {
-    require(args.size == 4) { "usage: dictbuilder <sources-dir> <wiktionary-words.tsv> <lexicon.tsv> <bigrams.tsv>" }
+    require(args.size == 5) { "usage: dictbuilder <sources-dir> <wiktionary-words.tsv> <common-words.tsv> <lexicon.tsv> <bigrams.tsv>" }
     val sourcesDir = File(args[0])
     val wiktionary = File(args[1])
-    val output = File(args[2])
-    val bigramOutput = File(args[3])
+    val commonWords = File(args[2])
+    val output = File(args[3])
+    val bigramOutput = File(args[4])
 
-    // (hanlo, numeric) → accumulated entry
-    data class Key(val hanlo: String, val numeric: String)
-    val weights = LinkedHashMap<Key, Int>()
-    val pojHanlo = HashMap<Key, String>()
+    val weights = WordWeights()
+    val pojHanlo = HashMap<WordWeights.Word, String>()
 
     for (source in SOURCES) {
         val file = File(sourcesDir, source.file)
@@ -98,8 +97,8 @@ fun main(args: Array<String>) {
                     garbled++
                     continue
                 }
-                val key = Key(hanlo, numeric)
-                weights[key] = (weights[key] ?: 0) + weight
+                val key = WordWeights.Word(hanlo, numeric)
+                weights.add(key, source.file, weight)
                 (hanloPojForms.getOrNull(i) ?: hanloForms[i])
                     .let { romanizePrivateUse(it, syllables, RomanSystem.POJ) }?.takeIf { it != key.hanlo }?.let { pojHanlo[key] = it }
                 any = true
@@ -116,10 +115,19 @@ fun main(args: Array<String>) {
 
     val words = readWordList(wiktionary.readLines())
     var added = 0
-    for ((hanlo, numeric) in words) if (weights.putIfAbsent(Key(hanlo, numeric), WIKTIONARY_WEIGHT) == null) added++
+    for ((hanlo, numeric) in words) {
+        val word = WordWeights.Word(hanlo, numeric)
+        if (word in weights) continue
+        weights.add(word, wiktionary.name, WIKTIONARY_WEIGHT)
+        added++
+    }
     println("${wiktionary.name}: ${words.size} usable words, $added added")
 
-    val dictEntries = weights.entries.map { (k, w) -> LexiconEntry(k.hanlo, pojHanlo[k], k.numeric, w) }
+    val common = readWordList(commonWords.readLines()).map { (hanlo, numeric) -> WordWeights.Word(hanlo, numeric) }
+    val unknown = common.filter { it !in weights }
+    require(unknown.isEmpty()) { "$commonWords: not in the dictionaries: $unknown" }
+
+    val dictEntries = weights.weigh(common.toSet()).map { (k, w) -> LexiconEntry(k.hanlo, pojHanlo[k], k.numeric, w) }
 
     val hanji = File(sourcesDir, "icorpus/hanji.txt")
     val tailo = File(sourcesDir, "icorpus/tailo.txt")

@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - After typing only a letter or two, some words could never appear among the suggestions.
+- One-syllable words were ranked by how many meanings they have, not by how common they are. Everyday words now come first: `k` → 去, `s` → 是, `siunn` → 想.
 - Punctuation in password, web address, email and similar fields was typed in full-width form (`。` for `.`) while the output was set to Hàn-lô.
 - The enter key showed an action such as Done in multi-line fields where it starts a new line.
 - In slow apps, typing on right after choosing a word could break up the next word.

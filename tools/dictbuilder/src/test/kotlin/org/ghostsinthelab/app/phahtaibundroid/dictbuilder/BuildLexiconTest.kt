@@ -18,10 +18,11 @@ class BuildLexiconTest {
     private val taihoa get() = File(folder.root, "ChhoeTaigi_TaihoaSoanntengTuichiautian.csv")
     private val iTaigi get() = File(folder.root, "ChhoeTaigi_iTaigiHoataiTuichiautian.csv")
     private val wiktionary get() = File(folder.root, "wiktionary.tsv")
+    private val common get() = File(folder.root, "common.tsv")
     private val lexicon get() = File(folder.root, "assets/lexicon.tsv")
     private val bigrams get() = File(folder.root, "assets/bigrams.tsv")
 
-    private fun build() = main(arrayOf(folder.root.path, wiktionary.path, lexicon.path, bigrams.path))
+    private fun build() = main(arrayOf(folder.root.path, wiktionary.path, common.path, lexicon.path, bigrams.path))
 
     /** Hàn-lô and numeric reading → weight and POJ form. */
     private fun entries() = lexicon.inputStream().use(Lexicon::readEntries)
@@ -48,6 +49,7 @@ class BuildLexiconTest {
             """.trimIndent(),
         )
         wiktionary.writeText("# comment\n台語\tTâi-gí\n啉水\tlim-tsuí\n")
+        common.writeText("# comment\n")
     }
 
     @Test
@@ -59,12 +61,22 @@ class BuildLexiconTest {
                 "台語 Tai5-gu2" to (1 to null), // alternative reading
                 "揹 phainn7" to (2 to null), // n-th written form with the n-th reading
                 "偝 ainn7" to (2 to null),
-                "水 tsui2" to (2 to null), // numeric column where the other is unusable
+                "水 tsui2" to (2 + 1 to null), // numeric column where the other is unusable; part of 啉水
                 "愛suí ai3-sui2" to (2 to "愛súi"),
                 "啉水 lim1-tsui2" to (2 to null),
             ),
             entries(),
         )
+    }
+
+    @Test
+    fun commonWordsMustBeInTheDictionaries() {
+        common.writeText("水\ttsuí\n")
+        build()
+        assertEquals(2 + 1 + WordWeights.COMMON_WORD_WEIGHT, entries().getValue("水 tsui2").first)
+
+        common.writeText("水\ttsúi-á\n") // a typo would otherwise go unnoticed
+        assertThrows(IllegalArgumentException::class.java) { build() }
     }
 
     @Test

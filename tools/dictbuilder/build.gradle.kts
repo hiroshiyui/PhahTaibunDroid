@@ -30,6 +30,7 @@ dependencies {
 
 val sourcesDir = rootProject.layout.projectDirectory.dir("data/sources")
 val wiktionaryWords = rootProject.layout.projectDirectory.file("data/wiktionary-words.tsv")
+val commonWords = rootProject.layout.projectDirectory.file("data/common-words.tsv")
 val lexiconAsset = rootProject.layout.projectDirectory.file("app/src/main/assets/lexicon.tsv")
 val bigramAsset = rootProject.layout.projectDirectory.file("app/src/main/assets/bigrams.tsv")
 
@@ -39,7 +40,7 @@ tasks.register<JavaExec>("buildLexicon") {
     classpath = sourceSets["main"].runtimeClasspath
     mainClass.set(application.mainClass)
     args(
-        sourcesDir.asFile.absolutePath, wiktionaryWords.asFile.absolutePath,
+        sourcesDir.asFile.absolutePath, wiktionaryWords.asFile.absolutePath, commonWords.asFile.absolutePath,
         lexiconAsset.asFile.absolutePath, bigramAsset.asFile.absolutePath,
     )
 }

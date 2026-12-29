@@ -25,6 +25,7 @@ You are maintaining the dictionary of Phah Taibun Droid. `app/src/main/assets/le
 ## A word can't be typed
 
 1. `grep` the word and its reading in `lexicon.tsv`. If an entry exists, it's a matching or ranking problem in `:core`, not a dictionary problem.
+   If an everyday one-syllable word ranks too low, add it to `data/common-words.tsv` (handwritten; spelled as in the lexicon) and rebuild. Don't list a word only because it is missing from the top: the list is for the most used words of the language.
 2. If it's missing, check whether it is written differently (Taihoa writes `lim水` for 啉水), and whether it's in `data/wiktionary-words.tsv`, on Wiktionary, and in the MOE dictionary.
 3. Refresh the import if both have it. If not, tell the user which of them lacks it instead of adding it by hand.
 
