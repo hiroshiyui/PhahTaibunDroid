@@ -29,7 +29,7 @@ This project maintains documentation in both **English (en-US)** and **Tradition
 
 Create any of these that do not exist yet when the task calls for them.
 
-When adding or updating any external resource (dependency, dataset, font, icon, tool), record its copyright and license in `NOTICE`. Check `gradle/libs.versions.toml` and the module build files for current dependencies and their licenses. The bundled lexicon is compiled from ChhoeTaigi datasets (see the `SOURCES` list in `tools/dictbuilder/.../Main.kt` and the header of `app/src/main/assets/lexicon.tsv`); each dataset's original authors, the ChhoeTaigi project, and the dataset license (CC BY-SA 4.0, CC0) must be credited.
+When adding or updating any external resource (dependency, dataset, font, icon, tool), record its copyright and license in `NOTICE`. Check `gradle/libs.versions.toml` and the module build files for current dependencies and their licenses. The bundled lexicon is compiled from words of Wiktionary (`data/wiktionary-words.tsv`) and ChhoeTaigi datasets (see the `SOURCES` list in `tools/dictbuilder/.../Main.kt` and the header of `app/src/main/assets/lexicon.tsv`); each dataset's original authors, the ChhoeTaigi project, Wiktionary's contributors, and the dataset license (CC BY-SA 4.0, CC0) must be credited.
 
 ## F-Droid Metadata
 
