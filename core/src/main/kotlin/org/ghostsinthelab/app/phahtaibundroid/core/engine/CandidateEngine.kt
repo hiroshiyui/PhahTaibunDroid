@@ -165,7 +165,8 @@ class CandidateEngine(
     /**
      * Words, and one phrase if [withPhrase], spelled nearly like [seg] or its beginning. They stay
      * below the best word spelled as typed (scored [bestWord]), and below the best phrase spelled as
-     * typed ([bestPhrase]) unless clearly likelier. A word the user has chosen before may outrank both.
+     * typed ([bestPhrase]) unless clearly likelier. User history only orders them among themselves:
+     * it doesn't know the spelling a word was chosen for, so a favourite would pop up everywhere.
      */
     private fun nearCandidates(
         seg: List<InputSyllable>,
@@ -175,12 +176,11 @@ class CandidateEngine(
         withPhrase: Boolean,
         context: LexiconEntry?,
     ): List<Candidate> {
-        /** How far [score] must be lowered to respect the matches spelled as typed. */
-        fun excess(score: Int): Int = maxOf(
-            if (bestWord != null) score - (bestWord - 1) else 0,
-            if (bestPhrase != null && score < bestPhrase + NEAR_MARGIN) score - (bestPhrase - 1) else 0,
-            0,
-        )
+        /** The highest score allowed for a match scoring [unlearned] without user history. */
+        fun ceiling(unlearned: Int): Int = minOf(
+            bestWord ?: Int.MAX_VALUE,
+            bestPhrase?.takeIf { unlearned < it + NEAR_MARGIN } ?: Int.MAX_VALUE,
+        ) - 1
         val found = ArrayList<Candidate>()
         for (k in seg.size downTo 1) {
             val whole = k == seg.size
@@ -188,19 +188,20 @@ class CandidateEngine(
             val base = if (whole) coverage else PARTIAL_MATCH_PER_SYLLABLE * k
             val near = tolerance.lookup(prefix, if (whole) NEAR_LIMIT else NEAR_PREFIX_LIMIT)
                 .mapNotNull { word -> fromEntry(word.entry, prefix, base - word.cost, context)?.let { word to it } }
-            // Lower all by the same amount, to keep their order.
-            val excess = if (whole) near.maxOfOrNull { (_, candidate) -> excess(candidate.score) } ?: 0 else 0
-            for ((word, candidate) in near) {
-                val outranks = (bestWord == null && bestPhrase != null && candidate.score >= bestPhrase + NEAR_MARGIN) ||
-                    history.boost(word.entry.hanlo, word.entry.romanization) > 0
-                found += if (excess == 0 || outranks) candidate else {
-                    fromEntry(word.entry, prefix, base - word.cost - excess, context) ?: continue
+            val byCeiling = near.groupBy { (word, candidate) ->
+                if (whole) ceiling(candidate.score - history.boost(word.entry.hanlo, word.entry.romanization)) else Int.MAX_VALUE
+            }
+            for ((ceiling, group) in byCeiling) {
+                // Lower all by the same amount, to keep their order.
+                val excess = group.maxOf { it.second.score } - ceiling
+                found += if (excess <= 0) group.map { it.second } else {
+                    group.mapNotNull { (word, _) -> fromEntry(word.entry, prefix, base - word.cost - excess, context) }
                 }
             }
         }
         if (withPhrase && seg.any { it.tone == Syllable.TONE_UNSPECIFIED }) {
             phraseCandidate(phrases.best(seg, context, tolerant = true), seg, coverage)
-                ?.takeIf { excess(it.score) == 0 }?.let(found::add)
+                ?.takeIf { it.score <= ceiling(it.score) }?.let(found::add)
         }
         return found
     }

@@ -358,9 +358,9 @@ class EngineTest {
     fun nearMatchesStayBelowExactWords() {
         val lexicon = Lexicon(listOf(LexiconEntry("感謝", null, "kam2-sia7", 1000), LexiconEntry("簡寫", null, "kan2-sia2", 1)))
         assertEquals(listOf("簡寫", "感謝"), CandidateEngine(lexicon).candidates("kansia").mapNotNull { it.hanlo }.take(2))
-        // …until the user chooses one.
+        // …however often the user has chosen them: that may have been for their own spelling.
         val history = FrequencyHistory().apply { repeat(5) { record("感謝", "kam2-sia7") } }
-        assertEquals("感謝", CandidateEngine(lexicon, history).candidates("kansia").first().hanlo)
+        assertEquals(listOf("簡寫", "感謝"), CandidateEngine(lexicon, history).candidates("kansia").mapNotNull { it.hanlo }.take(2))
     }
 
     @Test

@@ -98,7 +98,9 @@ internal class PhraseFinder(
         val edges = ArrayList<Edge>()
         for (entry in exactEntries(span)) edges += Edge(entry, (adjustment(entry, span) ?: continue).toDouble())
         if (tolerant) for (near in tolerance.lookup(span, EDGE_KEEP)) {
-            edges += Edge(near.entry, (adjustment(near.entry, span) ?: continue).toDouble() - near.cost)
+            // Without history: a word chosen for its own spelling is no likelier to be misspelled here.
+            val learned = history.boost(near.entry.hanlo, near.entry.romanization)
+            edges += Edge(near.entry, (adjustment(near.entry, span) ?: continue).toDouble() - learned - near.cost)
         }
         // Edge scores omit the language model, which is applied per transition; rank with it here.
         edges.sortByDescending { it.score + SCALE * ln(unigram(it.entry)) }

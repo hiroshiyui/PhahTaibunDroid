@@ -3,6 +3,7 @@ package org.ghostsinthelab.app.phahtaibundroid.core
 import org.ghostsinthelab.app.phahtaibundroid.core.engine.CandidateEngine
 import org.ghostsinthelab.app.phahtaibundroid.core.engine.OutputMode
 import org.ghostsinthelab.app.phahtaibundroid.core.engine.Composer
+import org.ghostsinthelab.app.phahtaibundroid.core.engine.FrequencyHistory
 import org.ghostsinthelab.app.phahtaibundroid.core.lexicon.Bigrams
 import org.ghostsinthelab.app.phahtaibundroid.core.lexicon.Lexicon
 import org.ghostsinthelab.app.phahtaibundroid.core.romanization.FuzzyRule
@@ -184,6 +185,15 @@ class LexiconAssetTest {
             val perCall = (System.nanoTime() - start) / 10 / 1_000_000
             println("$raw: $perCall ms per lookup")
             assertTrue("$raw too slow: $perCall ms", perCall < 200)
+        }
+    }
+
+    @Test
+    fun favouriteWordsDontDisplaceExactMatches() {
+        val history = FrequencyHistory().apply { repeat(20) { record("台語", "Tai5-gi2") } }
+        val learned = CandidateEngine(engine.lexicon, history)
+        for (raw in listOf("thaiko", "tiagi", "taiko")) {
+            assertEquals(raw, engine.candidates(raw).first().hanlo, learned.candidates(raw).first().hanlo)
         }
     }
 }
