@@ -18,6 +18,6 @@ Type in POJ (Pe̍h-ōe-jī) or Tâi-lô, or mix them freely, and I'll give you H
 
 * My interface speaks English, Traditional Chinese and Taigi.
 
-I'm still early in development, so expect rough edges. My dictionary comes from the ChhoeTaigi project (台文華文線頂辭典, CC BY-SA 4.0; iTaigi 華台對照典, CC0).
+I'm still early in development, so expect rough edges. My dictionary comes from the ChhoeTaigi project (台文華文線頂辭典, CC BY-SA 4.0; iTaigi 華台對照典, CC0), with more words from Wiktionary (CC BY-SA 4.0).
 
 My source code: https://github.com/hiroshiyui/PhahTaibunDroid

@@ -17,7 +17,7 @@ Phah Taibun Droid (拍台文) is an Android IME for Taigi (台語, Taiwanese Hok
 ./gradlew bumpPatchVersion              # versionCode+1, patch+1 in app/build.gradle.kts
 
 ./scripts/fetch-lexicon-sources.sh      # download ChhoeTaigi CSVs into data/sources/ (gitignored)
-./gradlew :tools:dictbuilder:buildLexicon   # compile them into app/src/main/assets/lexicon.tsv + bigrams.tsv (committed)
+./gradlew :tools:dictbuilder:buildLexicon   # compile them and data/wiktionary-words.tsv into app/src/main/assets/lexicon.tsv + bigrams.tsv (committed)
 ```
 
 Testing the IME on a device/emulator:
@@ -48,14 +48,14 @@ Three Gradle modules; dependencies flow `app → core ← tools:dictbuilder`.
   - `ime/LexiconRepository` — loads `assets/lexicon.tsv` and `assets/bigrams.tsv` once per process off the main thread.
   - `ui/FallbackGlyphs` — draws characters the system fonts lack with `res/font/taigi_fallback.ttf` (built by `scripts/build-fallback-font.py` from GenYoExt and Plangothic; rerun it when the lexicon gains supplementary-plane characters, which `FallbackGlyphsTest` checks). Text committed to other apps still depends on their fonts.
   - `settings/ImePreferences` — SharedPreferences shared by the settings screen and the service (re-read in `onStartInputView`).
-- **`:tools:dictbuilder`** — JVM CLI that parses ChhoeTaigi CSVs with the `:core` parser and writes the lexicon TSV (`hanlo<TAB>numeric-tailo<TAB>weight[<TAB>hanlo-poj]`, numeric Tâi-lô already canonical so loading needs no full parse). It can also count word and word-pair frequencies in a line-aligned Hàn-lô/Tâi-lô corpus in `data/sources/icorpus/` (`Corpus.kt`): weight = dictionary prior + `Bigrams.CORPUS_WEIGHT` × corpus count; frequent corpus words missing from the dictionaries are added; pairs seen ≥ 2 times go to `bigrams.tsv` (`hanlo1<TAB>numeric1<TAB>hanlo2<TAB>numeric2<TAB>count`, resolved against lexicon entries at load). No corpus is bundled today, so the committed `bigrams.tsv` is header-only: iCorpus traces back to CC BY-NC-SA 4.0 data and is used for local experiments only. Regenerate both assets together.
+- **`:tools:dictbuilder`** — JVM CLI that parses ChhoeTaigi CSVs with the `:core` parser and writes the lexicon TSV (`hanlo<TAB>numeric-tailo<TAB>weight[<TAB>hanlo-poj]`, numeric Tâi-lô already canonical so loading needs no full parse). It also adds `data/wiktionary-words.tsv`, a committed snapshot of words the CSVs lack, written by `scripts/import-wiktionary-words.py`: Wiktionary words that the MOE dictionary confirms. `compareLexicons` shows how a change affects the suggestions. It can also count word and word-pair frequencies in a line-aligned Hàn-lô/Tâi-lô corpus in `data/sources/icorpus/` (`Corpus.kt`): weight = dictionary prior + `Bigrams.CORPUS_WEIGHT` × corpus count; frequent corpus words missing from the dictionaries are added; pairs seen ≥ 2 times go to `bigrams.tsv` (`hanlo1<TAB>numeric1<TAB>hanlo2<TAB>numeric2<TAB>count`, resolved against lexicon entries at load). No corpus is bundled today, so the committed `bigrams.tsv` is header-only: iCorpus traces back to CC BY-NC-SA 4.0 data and is used for local experiments only. Regenerate both assets together.
 
 ## Conventions and constraints
 
 - Put new input logic in `:core` with tests, not in the service or UI.
 - Romanized text: compare in canonical/NFD-aware form, output NFC. `o͘` uses U+0358; POJ nasal is `ⁿ` (U+207F), written before a final `h` (`hiaⁿh`). POJ writes Tâi-lô `ir`/`er`/`ere` as `ṳ`/`o̤`/`o̤e` (U+0324; ASCII `ur`/`or`/`ore` on input).
 - POJ and Tâi-lô are equals: output in either system follows that system's own conventions, never the other's spellings (users of the two systems care about this).
-- Only permissively licensed dictionary data may be bundled (currently Taihoa 台華線頂對照典 CC BY-SA 4.0, iTaigi CC0). iCorpus 臺華平行新聞語料庫 traces back to CC BY-NC-SA 4.0 data, so nothing derived from it may be committed. ChhoeTaigi's other datasets are NonCommercial or NoDerivatives — don't add them.
+- Only permissively licensed dictionary data may be bundled (currently Taihoa 台華線頂對照典 CC BY-SA 4.0, iTaigi CC0, and words from Wiktionary CC BY-SA 4.0). iCorpus 臺華平行新聞語料庫 traces back to CC BY-NC-SA 4.0 data, so nothing derived from it may be committed. ChhoeTaigi's other datasets are NonCommercial or NoDerivatives — don't add them. The MOE dictionary (CC BY-ND) is an internal reference for quality and coverage, used to confirm Wiktionary's words; never commit or publish its data. See the `dictionary-maintenance` skill.
 - Every external/third-party resource (library, dataset, font, icon, tool) must have its copyright and license recorded in the root `NOTICE` file.
 - Commits: plain imperative subject, `--signoff`, and **no Claude/AI attribution** of any kind (see `.claude/skills/commit-and-push`).
 - Kotlin: AGP 9 built-in Kotlin for `:app` (don't add `org.jetbrains.kotlin.android`); JVM modules use `kotlin.jvm`. Dependencies go through `gradle/libs.versions.toml`. R8 keep rules live in `app/src/main/keepRules/`. Configuration cache is on — custom tasks must be compatible.

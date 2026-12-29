@@ -18,6 +18,6 @@
 
 ＊我的介面支援英文、繁體中文與台語。
 
-我還在開發初期，難免有不完善之處。我的辭典資料來自 ChhoeTaigi 計畫（台文華文線頂辭典，CC BY-SA 4.0；iTaigi 華台對照典，CC0）。
+我還在開發初期，難免有不完善之處。我的辭典資料來自 ChhoeTaigi 計畫（台文華文線頂辭典，CC BY-SA 4.0；iTaigi 華台對照典，CC0），另有部分詞彙來自 Wiktionary（CC BY-SA 4.0）。
 
 我的原始碼：https://github.com/hiroshiyui/PhahTaibunDroid

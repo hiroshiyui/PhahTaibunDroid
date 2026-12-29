@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Words spelled nearly like the input are offered below exact matches, without enabling any fuzzy rule: one merged sound (`kansia` for `kam-siā`), a Mandarin-style rime (`tensi` for `tiān-sī`), or one missing, extra, swapped or neighbouring letter (`kmasia`) per syllable. Input with a tone on every syllable is taken as spelled. A new setting on the Fuzzy matching tab turns this off; with the fuzzy options off too, only standard spellings match.
 - More initials are understood: `w` for `u`, `y` for `i`, `r` for `j`, `f` for `h`/`hu`, `v` for `b`, `sh` for `s`.
+- About 6,700 words and readings missing from the dictionary, many of them everyday words in Han characters such as 啉水, 佇 and 欲 (`beh`). They come from Wiktionary, and only where the Ministry of Education's dictionary has the same word with the same reading.
 
 ### Fixed
 

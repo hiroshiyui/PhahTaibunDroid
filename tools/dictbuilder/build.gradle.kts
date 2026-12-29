@@ -1,6 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// Compiles ChhoeTaigi CSV sources and the iCorpus word-frequency corpus (data/sources/) into
+// Compiles ChhoeTaigi CSV sources, words from Wiktionary and the iCorpus word-frequency corpus (data/sources/) into
 // the app's lexicon and word-pair (bigram) assets.
 //   ./gradlew :tools:dictbuilder:buildLexicon
 plugins {
@@ -29,6 +29,7 @@ dependencies {
 }
 
 val sourcesDir = rootProject.layout.projectDirectory.dir("data/sources")
+val wiktionaryWords = rootProject.layout.projectDirectory.file("data/wiktionary-words.tsv")
 val lexiconAsset = rootProject.layout.projectDirectory.file("app/src/main/assets/lexicon.tsv")
 val bigramAsset = rootProject.layout.projectDirectory.file("app/src/main/assets/bigrams.tsv")
 
@@ -37,5 +38,19 @@ tasks.register<JavaExec>("buildLexicon") {
     description = "Compiles data/sources/ into app/src/main/assets/lexicon.tsv and bigrams.tsv"
     classpath = sourceSets["main"].runtimeClasspath
     mainClass.set(application.mainClass)
-    args(sourcesDir.asFile.absolutePath, lexiconAsset.asFile.absolutePath, bigramAsset.asFile.absolutePath)
+    args(
+        sourcesDir.asFile.absolutePath, wiktionaryWords.asFile.absolutePath,
+        lexiconAsset.asFile.absolutePath, bigramAsset.asFile.absolutePath,
+    )
+}
+
+tasks.register<JavaExec>("compareLexicons") {
+    group = "phahtaibun"
+    description = "Compares suggestions with an older lexicon: -Pold=<lexicon.tsv> [-Pinputs=\"limtsui beh\"]"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("org.ghostsinthelab.app.phahtaibundroid.dictbuilder.CompareLexicons")
+    args(
+        providers.gradleProperty("old").getOrElse(""), lexiconAsset.asFile.absolutePath,
+        providers.gradleProperty("inputs").getOrElse(""),
+    )
 }

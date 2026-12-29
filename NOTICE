@@ -16,7 +16,8 @@ Dictionary data
 
 The lexicon shipped in this product (app/src/main/assets/lexicon.tsv) is
 compiled from datasets published by the ChhoeTaigi project
-(ChhoeTaigi 找台語：台語字詞資料庫, part of 台文雞絲麵 Tâibûn Kesimī):
+(ChhoeTaigi 找台語：台語字詞資料庫, part of 台文雞絲麵 Tâibûn Kesimī), and from
+words of Wiktionary that those datasets lack:
   https://github.com/ChhoeTaigi/ChhoeTaigiDatabase
   https://chhoe.taigi.info/
 
@@ -54,6 +55,24 @@ iTaigi 華台對照典 (iTaigi Hoâ-Tâi Tuìchiàutián)
 
   License: CC0 1.0 Universal (Public Domain Dedication)
   https://creativecommons.org/publicdomain/zero/1.0/
+
+-------------------------------------------------------------------------------
+Wiktionary (data/wiktionary-words.tsv)
+-------------------------------------------------------------------------------
+  Copyright the contributors of the English Wiktionary; each word's page,
+  https://en.wiktionary.org/wiki/<word>, lists them in its history.
+  Extracted by Wiktextract (Tatu Ylonen) and published at https://kaikki.org/
+
+  License: Creative Commons Attribution-ShareAlike 4.0 International
+  (CC BY-SA 4.0)
+  https://creativecommons.org/licenses/by-sa/4.0/
+
+  Modified: only words and their Taiwanese Hokkien readings were taken, and
+  only those missing from the datasets above that are confirmed by the
+  dictionary of Taiwan's Ministry of Education (教育部臺灣台語常用詞辭典,
+  https://sutian.moe.edu.tw/, CC BY-ND 3.0 TW). That dictionary was used for
+  comparison only; no text of it is included. The modified data is likewise
+  made available under CC BY-SA 4.0.
 
 
 ===============================================================================

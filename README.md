@@ -91,15 +91,17 @@ The code is organized as a pure-Kotlin input engine (`core`), the Android keyboa
 
 ## Acknowledgements 感謝有您
 
-The dictionary is built from datasets published by the [ChhoeTaigi 找台語](https://github.com/ChhoeTaigi/ChhoeTaigiDatabase) project. Many thanks to everyone who created and shared them:
+The dictionary is built from datasets published by the [ChhoeTaigi 找台語](https://github.com/ChhoeTaigi/ChhoeTaigiDatabase) project, with some missing words added from Wiktionary. Many thanks to everyone who created and shared them:
 
-本輸入法的辭典資料來自 [ChhoeTaigi 找台語](https://github.com/ChhoeTaigi/ChhoeTaigiDatabase)計畫所公開的資料集，衷心感謝所有建立與分享這些資料的人：
+本輸入法的辭典資料來自 [ChhoeTaigi 找台語](https://github.com/ChhoeTaigi/ChhoeTaigiDatabase)計畫所公開的資料集，並以 Wiktionary 補充部分缺少的詞彙，衷心感謝所有建立與分享這些資料的人：
 
 * **台文華文線頂辭典** — base data by Prof. Tēⁿ Liông-úi (鄭良偉), with additions and editing by Prof. Iûⁿ Ún-giân (楊允言) and volunteer typists and proofreaders. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 * **iTaigi 華台對照典** — by the [iTaigi](https://itaigi.tw/) team and contributors. [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+* **[Wiktionary](https://en.wiktionary.org/)** — words missing from the two above, by its contributors. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 
 * **台文華文線頂辭典**——鄭良偉教授提供基礎資料，楊允言教授與打字、校對志工增補編修。[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.zh_TW)
 * **iTaigi 華台對照典**——由 [iTaigi](https://itaigi.tw/) 團隊與貢獻者提供。[CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.zh_TW)
+* **[Wiktionary](https://en.wiktionary.org/)**——由其貢獻者提供，補充上述兩者缺少的詞彙。[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.zh_TW)
 
 See [NOTICE](./NOTICE) for full third-party copyright and license information.
 

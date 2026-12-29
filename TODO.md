@@ -32,7 +32,7 @@ Candidates come largely from the resource list in the [寫台文 (rime-phah-taib
 - [x] Check whether 教育部本土語言標注臺灣地名 (Taiwan place names, CC BY 3.0 TW) can be combined with GPL-3.0-or-later: unclear (FSF only states compatibility for CC BY 4.0), so place names are skipped for now.
 - [ ] Ask for permission before using these; they can't be bundled as they stand:
   - [楊允言 word frequencies (Ungian_2009_KIPsupin)](https://github.com/Taiwanese-Corpus/Ungian_2009_KIPsupin): no license stated.
-  - 教育部 臺灣台語常用詞辭典 / [KipSutian](https://github.com/ChhoeTaigi/KipSutianDataMirror): CC BY-ND (no derivatives).
+  - 教育部 臺灣台語常用詞辭典 / [KipSutian](https://github.com/ChhoeTaigi/KipSutianDataMirror): CC BY-ND (no derivatives). Used only to confirm words taken from Wiktionary (`scripts/import-wiktionary-words.py`).
   - 教育部 推薦用字 700 字詞: CC BY-NC-ND.
   - 李江却台語文教基金會 (LKK) 漢羅用字表: terms unclear; reportedly non-commercial.
   - 學科術語臺灣台語對譯 (STTI): all rights reserved.

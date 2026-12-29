@@ -199,6 +199,17 @@ class LexiconAssetTest {
     }
 
     @Test
+    fun wordsWrittenInHanCharacters() {
+        // Missing from the ChhoeTaigi datasets, which write e.g. lim水; imported from Wiktionary.
+        assertTopContains("limtsui", "啉水")
+        assertTopContains("limchui", "啉水")
+        assertTopContains("lim", "啉")
+        assertTopContains("ti7", "佇")
+        assertTopContains("beh", "欲")
+        assertTopContains("toui", "佗位")
+    }
+
+    @Test
     fun favouriteWordsDontDisplaceExactMatches() {
         val history = FrequencyHistory().apply { repeat(20) { record("台語", "Tai5-gi2") } }
         val learned = CandidateEngine(engine.lexicon, history)

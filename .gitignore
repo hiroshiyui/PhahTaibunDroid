@@ -9,6 +9,8 @@ build/
 .cxx
 local.properties
 /data/sources/
+# The MOE dictionary is an internal reference only: never publish it.
+kautian*.ods
 /.claude/worktrees/
 /app/debug/
 /app/release/
