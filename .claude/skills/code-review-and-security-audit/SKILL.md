@@ -96,7 +96,12 @@ Measure it, then judge what the gaps mean. The scripts add JaCoCo to that one ru
   - Settings: defaults, and stored values the current version doesn't know.
 - **Changed code**: a bug fix has a test that fails without it; new input logic is in `:core` with JVM tests.
 - **Test quality**: no fixed sleeps, a fixed seed for random input, limits on time that a slow machine still meets, and settings and the default keyboard restored afterwards.
-- **What CI runs** (`.github/workflows/`): a test that isn't run there only helps those who run it by hand. The instrumented tests need an emulator and are only compiled there.
+- **What CI runs** (`.github/workflows/`): a test that isn't run there only helps those who run it by hand. It runs all tests, the instrumented ones on an emulator, and compares speed and memory use with the previous version.
+
+### Performance
+
+- `scripts/compare-performance.sh [COMMIT]` compares speed and memory use with a commit; `scripts/profile.sh` shows which methods take the time and allocate the memory. Measure before calling something slow, and after changing it.
+- Desktop figures only show relative changes. A phone is some ten times slower, so confirm important results there.
 
 ## Output Format
 

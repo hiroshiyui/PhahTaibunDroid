@@ -72,9 +72,9 @@ scripts/wait-for-device.sh               # wait until the device/emulator is rea
 ./gradlew :app:connectedDebugAndroidTest  # instrumented tests on a device/emulator 在裝置或模擬器上執行儀器測試
 ```
 
-Every push and pull request runs the unit tests, lint and a debug build on GitHub Actions. Release APKs are signed by the maintainer (Android Studio → Build → Generate Signed APK) from the tagged release commit; the signing key is not part of the repository.
+Every push and pull request runs the unit tests, the instrumented tests on an emulator, lint, a debug build and a performance comparison with the previous version on GitHub Actions. Release APKs are signed by the maintainer (Android Studio → Build → Generate Signed APK) from the tagged release commit; the signing key is not part of the repository.
 
-每次推送與拉取請求都會在 GitHub Actions 上執行單元測試、lint 檢查並組建除錯版。正式版 APK 由維護者以標記的釋出提交自行簽署（Android Studio → Build → Generate Signed APK），簽署金鑰不在原始碼庫中。
+每次推送與拉取請求都會在 GitHub Actions 上執行單元測試、模擬器上的裝置測試、lint 檢查，組建除錯版，並與前一版比較效能。正式版 APK 由維護者以標記的釋出提交自行簽署（Android Studio → Build → Generate Signed APK），簽署金鑰不在原始碼庫中。
 
 The dictionary is committed as `data/lexicon.tsv`. To regenerate it from the upstream datasets:
 

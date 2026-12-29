@@ -14,6 +14,8 @@ Phah Taibun Droid (拍台文) is an Android IME for Taigi (台語, Taiwanese Hok
 ./gradlew :core:test --tests "org.ghostsinthelab.app.phahtaibundroid.core.EngineTest.convertsUnseparatedInput"
 ./gradlew :tools:dictbuilder:test       # dictionary builder tests
 .claude/skills/code-review-and-security-audit/scripts/coverage.sh   # test coverage of both; with --app, of :app on an emulator
+scripts/compare-performance.sh [COMMIT]   # speed and memory of the working tree against a commit (default HEAD)
+scripts/profile.sh                        # where the input engine spends time and allocates memory (JFR)
 ./gradlew :app:assembleDebug            # APK → app/build/outputs/apk/debug/org.ghostsinthelab.app.phahtaibundroid_v<ver>-debug.apk
 ./gradlew :app:lintDebug
 ./gradlew bumpPatchVersion              # versionCode+1, patch+1 in app/build.gradle.kts
@@ -31,6 +33,8 @@ adb shell ime set    org.ghostsinthelab.app.phahtaibundroid/.ime.PhahTaibunInput
 ```
 On emulators the service always shows its keyboard (`onEvaluateInputViewShown`), even though the host keyboard counts as a hardware keyboard, so the "Show on-screen keyboard" setting isn't needed.
 `MainActivity` (setup + settings) has a "Try it" text field for testing. README/F-Droid screenshots are captured by the `take-screenshots` skill (`.claude/skills/take-screenshots/scripts/take_screenshots.py`, emulator only).
+
+CI (`.github/workflows/ci.yml`) runs the unit tests with a coverage summary, lint and a debug build; the instrumented tests on an emulator; and the performance comparison with the previous version, which fails above the limits in `scripts/compare_performance.py`, plus a profile. All summaries are on the run's page. If a change is worth its cost, say so in the commit message; the next run compares with the new state.
 
 ## Architecture
 

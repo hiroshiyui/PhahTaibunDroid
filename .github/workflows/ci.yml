@@ -9,8 +9,10 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request replaces the run of the older one. On main every push gets its
+# run: each is compared with the one before, so a skipped run could hide a regression.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -35,9 +37,14 @@ jobs:
       - name: Lint
         run: ./gradlew :app:lintDebug
 
-      # The instrumented tests need a device; compiling them at least keeps them up to date.
-      - name: Build debug APK and instrumented tests
-        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug
+
+      # For information: there is no required percentage (see the code review skill).
+      - name: Test coverage
+        run: |
+          .claude/skills/code-review-and-security-audit/scripts/coverage.sh > coverage.txt
+          { echo '### Test coverage'; echo '```'; sed -n '/lines .* branches /p' coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload test and lint reports
         if: failure()
@@ -55,3 +62,107 @@ jobs:
           name: debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+  device-tests:
+    name: Tests on an emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ANDROID_SERIAL: emulator-5554
+      SYSTEM_IMAGE: system-images;android-34;default;x86_64
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # Before the emulator starts, so that they don't compete for the processors.
+      - name: Build the app and its tests
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+
+      - name: Start the emulator
+        run: |
+          # Lets this user use hardware virtualization; without it the emulator is far too slow.
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          (yes || true) | "$sdk/sdkmanager" --install emulator platform-tools "$SYSTEM_IMAGE" > /dev/null
+          echo no | "$sdk/avdmanager" create avd --name ci --package "$SYSTEM_IMAGE" --device pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd ci -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
+          "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          # "System UI isn't responding" and the like, common on slow machines, would cover the app.
+          until "$ANDROID_HOME/platform-tools/adb" shell settings put global hide_error_dialogs 1 2> /dev/null; do sleep 2; done
+          scripts/wait-for-device.sh -t 600
+          for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
+            "$ANDROID_HOME/platform-tools/adb" shell settings put global $scale 0
+          done
+
+      - name: Instrumented tests
+        run: ./gradlew :app:connectedDebugAndroidTest
+
+      - name: Keep the device's log
+        if: failure()
+        run: |
+          "$ANDROID_HOME/platform-tools/adb" logcat -d > logcat.txt || true
+          "$ANDROID_HOME/platform-tools/adb" exec-out screencap -p > screen.png || true
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: device-test-reports
+          path: |
+            app/build/reports/androidTests/
+            emulator.log
+            logcat.txt
+            screen.png
+
+  performance:
+    name: Performance
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Compare with the version before
+        env:
+          # A pull request's target, or what main was before this push.
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # Run by hand, or the old commit is gone: compare with the parent commit.
+          git cat-file -e "$BASE^{commit}" 2> /dev/null || BASE=HEAD^
+          status=0
+          scripts/compare-performance.sh "$BASE" > performance.md || status=$?
+          cat performance.md
+          { echo '### Performance'; cat performance.md; } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      # Also when the comparison failed: this shows where the time goes now.
+      - name: Profile
+        if: always()
+        run: |
+          scripts/profile.sh profile.jfr > profile.md
+          { echo '<details><summary>Profile: where time and memory go</summary>'; echo; cat profile.md; echo '</details>'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the profile
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: profile
+          path: profile.jfr
+          if-no-files-found: ignore
