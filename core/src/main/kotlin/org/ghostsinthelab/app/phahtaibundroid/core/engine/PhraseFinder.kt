@@ -120,19 +120,36 @@ internal class PhraseFinder(
 
     /** Spelling, tone and history adjustments, mirroring [CandidateEngine]; `null` if unusable. */
     private fun adjustment(entry: LexiconEntry, span: List<InputSyllable>): Int? {
-        val syllables = numericSyllables(entry.romanization) ?: return null
-        if (syllables.size != span.size) return null
+        // Runs for hundreds of words per key: compares the numeric Tâi-lô (`Tai5-gi2`,
+        // `am-gong7--e5`) in place, without making objects.
+        val text = entry.romanization
         var score = 0
-        for ((typed, actual) in span.zip(syllables)) {
-            val (base, tone) = actual
-            when {
-                typed.kind == InputSyllable.Kind.PARTIAL -> if (base.startsWith(typed.base)) score += CandidateEngine.EXACT_SPELLING / 2
-                typed.base == base -> score += CandidateEngine.EXACT_SPELLING
+        var count = 0
+        var at = 0
+        while (at < text.length) {
+            if (text[at] == '-' || text[at] == ' ') {
+                at++
+                continue
+            }
+            if (count == span.size) return null
+            val typed = span[count++]
+            val start = at
+            while (at < text.length && text[at].isLetter()) at++
+            val length = at - start
+            if (length == 0) return null
+            val tone = if (at < text.length && text[at].isDigit()) text[at++] - '0' else if (text[at - 1] in "ptkh") 4 else 1
+            if (length >= typed.base.length && text.regionMatches(start, typed.base, 0, typed.base.length, ignoreCase = true)) {
+                if (typed.kind == InputSyllable.Kind.PARTIAL) {
+                    score += CandidateEngine.EXACT_SPELLING / 2
+                } else if (length == typed.base.length) {
+                    score += CandidateEngine.EXACT_SPELLING
+                }
             }
             if (typed.tone != Syllable.TONE_UNSPECIFIED) {
                 score += if (typed.tone == tone) CandidateEngine.TONE_MATCH else CandidateEngine.TONE_MISMATCH
             }
         }
+        if (count != span.size) return null
         return score + history.boost(entry.hanlo, entry.romanization)
     }
 
@@ -171,33 +188,5 @@ internal class PhraseFinder(
         private const val BEAM = 6
         private const val EDGE_SCAN = 40
         private const val EDGE_KEEP = 8
-
-        /**
-         * Lowercase bases and tones of compiled numeric Tâi-lô such as `Tai5-gi2` or
-         * `am-gong7--e5`, without full parsing; implicit tones are filled in.
-         */
-        internal fun numericSyllables(numeric: String): List<Pair<String, Int>>? {
-            val result = ArrayList<Pair<String, Int>>(4)
-            val sb = StringBuilder()
-            var tone = Syllable.TONE_UNSPECIFIED
-            fun flush() {
-                if (sb.isEmpty()) return
-                val base = sb.toString()
-                result += base to if (tone != Syllable.TONE_UNSPECIFIED) tone else if (base.last() in "ptkh") 4 else 1
-                sb.setLength(0)
-                tone = Syllable.TONE_UNSPECIFIED
-            }
-            for (c in numeric) {
-                when (c) {
-                    in 'a'..'z' -> sb.append(c)
-                    in 'A'..'Z' -> sb.append(c.lowercaseChar())
-                    in '0'..'9' -> tone = c - '0'
-                    '-', ' ' -> flush()
-                    else -> return null
-                }
-            }
-            flush()
-            return result.ifEmpty { null }
-        }
     }
 }
