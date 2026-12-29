@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyChild
 import androidx.compose.ui.test.hasClickAction
@@ -13,8 +14,10 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.ghostsinthelab.app.phahtaibundroid.R
@@ -126,7 +129,7 @@ class KeyboardScreenTest {
     }
 
     @Test
-    fun candidatesRenderAndEmitTheirIndex() {
+    fun candidatesRenderAndEmitTheirText() {
         state.preview = "tâi-gí"
         state.candidates = listOf(
             Composer.DisplayCandidate("台語", 0),
@@ -134,7 +137,38 @@ class KeyboardScreenTest {
         )
         compose.onNodeWithText("台語").assertExists()
         compose.onNodeWithText("刣魚").performClick()
-        assertEquals(listOf(KeyAction.SelectCandidate(2)), actions)
+        assertEquals(listOf(KeyAction.SelectCandidate("刣魚")), actions)
+    }
+
+    private fun show(vararg candidates: String) {
+        state.candidates = candidates.mapIndexed { i, text -> Composer.DisplayCandidate(text, i) }
+        compose.waitForIdle()
+    }
+
+    /** With two thumbs, a key may be released while the other thumb is already on a candidate. */
+    @Test
+    fun heldCandidateDoesNotTurnIntoAnother() {
+        show("台", "代", "大")
+        compose.onNodeWithText("台").performTouchInput { down(center) }
+        show("台語", "代", "大")
+        compose.onRoot().performTouchInput { up() }
+        assertEquals(emptyList<KeyAction>(), actions)
+        // One that stays where it is can still be chosen.
+        compose.onNodeWithText("代").performTouchInput { down(center) }
+        show("台員", "代", "大")
+        compose.onRoot().performTouchInput { up() }
+        assertEquals(listOf(KeyAction.SelectCandidate("代")), actions)
+    }
+
+    @Test
+    fun newCandidatesAreShownFromTheFirst() {
+        val many = Array(40) { "字$it" }
+        show(*many)
+        compose.onNodeWithText("字0").performTouchInput { swipeLeft(startX = right, endX = right - 3000f) }
+        compose.onNodeWithText("字0").assertDoesNotExist()
+        many.reverse()
+        show(*many)
+        compose.onNodeWithText("字39").assertIsDisplayed()
     }
 
     @Test

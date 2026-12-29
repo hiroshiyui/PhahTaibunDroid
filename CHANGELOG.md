@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Tapping a suggestion while the suggestions were changing, as when typing quickly with two thumbs, could insert another word than the one tapped.
 - After typing only a letter or two, some words could never appear among the suggestions.
 - One-syllable words were ranked by how many meanings they have, not by how common they are. Everyday words now come first: `k` → 去, `s` → 是, `siunn` → 想.
 - Punctuation in password, web address, email and similar fields was typed in full-width form (`。` for `.`) while the output was set to Hàn-lô.

@@ -30,6 +30,23 @@ class ComposerTest {
     private fun Composer.choose(hanlo: String) = select(candidates.indexOfFirst { it.hanlo == hanlo })
 
     @Test
+    fun lateTapChoosesTheWordThatWasShownOrNothing() {
+        val composer = Composer(engine)
+        composer.typeAll("tai")
+        assertEquals("台", composer.displayCandidates().first().text)
+        composer.typeAll("gi") // now 台語 is first
+        assertEquals("台語", composer.displayCandidates().first().text)
+        assertNull(composer.select("台"))
+        assertEquals("台gi", composer.preview())
+        // A second tap on the same place, before the screen shows what is left to convert.
+        assertNull(composer.select("台"))
+        assertEquals("台gi", composer.preview())
+        composer.reset()
+        assertNull(composer.select("台"))
+        assertFalse(composer.isComposing)
+    }
+
+    @Test
     fun enterCommitsWhatIsShown() {
         val composer = Composer(engine)
         composer.typeAll("guataigi")

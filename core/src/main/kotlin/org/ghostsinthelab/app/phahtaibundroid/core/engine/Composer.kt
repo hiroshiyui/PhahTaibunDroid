@@ -85,10 +85,17 @@ class Composer(
     }
 
     /**
-     * Selects [candidates]`[index]`. Returns the composition's text if this completed it, or
+     * Selects the candidate shown as [text]. A tap may come after the candidates have changed, so
+     * it says which word the user saw: that word is taken from the current candidates, and if it is
+     * no longer among them, nothing happens. Returns as [select] with an index does.
+     */
+    fun select(text: String): String? = displayCandidates().firstOrNull { it.text == text }?.let { select(it.index) }
+
+    /**
+     * Selects [candidates]`[index]`; the keyboard must use the word shown instead. Returns the composition's text if this completed it, or
      * `null` if raw input remains to be converted.
      */
-    fun select(index: Int): String? {
+    internal fun select(index: Int): String? {
         val candidate = candidates.getOrNull(index) ?: return null
         history.record(candidate.hanlo, candidate.numeric)
         val words = candidate.entries

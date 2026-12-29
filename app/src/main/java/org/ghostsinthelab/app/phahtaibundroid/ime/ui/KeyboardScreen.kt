@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -166,7 +167,11 @@ private fun CandidateArea(state: KeyboardState, onKey: (KeyAction) -> Unit) {
             )
         }
         val listState = rememberLazyListState()
-        LaunchedEffect(state.candidates) { listState.scrollToItem(0) }
+        // Before the new candidates are laid out; the list would else follow the first one shown so far.
+        DisposableEffect(state.candidates) {
+            listState.requestScrollToItem(0)
+            onDispose {}
+        }
         LazyRow(
             state = listState,
             modifier = Modifier
@@ -174,11 +179,13 @@ private fun CandidateArea(state: KeyboardState, onKey: (KeyAction) -> Unit) {
                 .height(BAR_HEIGHT),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            itemsIndexed(state.candidates, key = { _, c -> c.index }) { position, candidate ->
+            // The texts are unique. As keys they keep a candidate under a finger from turning into
+            // another one when the list changes before the finger is lifted.
+            itemsIndexed(state.candidates, key = { _, c -> c.text }) { position, candidate ->
                 Box(
                     Modifier
                         .fillMaxHeight()
-                        .clickable { onKey(KeyAction.SelectCandidate(candidate.index)) }
+                        .clickable { onKey(KeyAction.SelectCandidate(candidate.text)) }
                         .padding(horizontal = 12.dp),
                     contentAlignment = Alignment.Center,
                 ) {

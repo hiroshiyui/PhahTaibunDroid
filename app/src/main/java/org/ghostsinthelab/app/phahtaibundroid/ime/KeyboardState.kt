@@ -42,7 +42,8 @@ sealed interface KeyAction {
     data class Letter(val char: Char) : KeyAction
     data class Digit(val char: Char) : KeyAction
     data class Symbol(val text: String) : KeyAction
-    data class SelectCandidate(val index: Int) : KeyAction
+    /** [text] is the word on the candidate tapped; the candidates may have changed since it was drawn. */
+    data class SelectCandidate(val text: String) : KeyAction
     data object Backspace : KeyAction
     data object Space : KeyAction
     data object Enter : KeyAction

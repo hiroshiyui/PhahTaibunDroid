@@ -43,6 +43,31 @@ class LexiconAssetTest {
         assertTrue("$raw → $top, expected $expected", expected in top)
     }
 
+    /** Whatever is tapped, in either output and system, is what gets written. */
+    @Test
+    fun everyCandidateWritesWhatItShows() {
+        val inputs = listOf("s", "tg", "s?ah", "taigi", "Taigi", "tai5gi2", "tâi-gí", "tai", "tng--lai", "am-gong--e",
+            "limtsui", "dageho", "kmasia", "ho2 bo5", "guasiutaioanlang", "tsiah8pa", "ah", "hoo", "o͘", "xyz")
+        var checked = 0
+        for (mode in OutputMode.entries) for (system in RomanSystem.entries) for (raw in inputs) {
+            fun composer() = Composer(engine, system, mode).apply { raw.forEach(::type) }
+            val shown = composer().displayCandidates().map { it.text }
+            assertEquals("$raw: shown twice", shown.distinct(), shown)
+            for (text in shown) {
+                val composer = composer()
+                val committed = composer.select(text)
+                if (committed != null) {
+                    assertEquals("$raw, $mode, $system", text, committed)
+                } else {
+                    val preview = composer.preview()
+                    assertTrue("$raw, $mode, $system: $text wrote $preview", preview.startsWith(text) && composer.rawInput.length < raw.length)
+                }
+                checked++
+            }
+        }
+        assertTrue("only $checked candidates", checked > 1000)
+    }
+
     @Test
     fun commonWords() {
         assertTopContains("taigi", "台語")

@@ -242,7 +242,7 @@ class PhahTaibunInputMethodService : InputMethodService(), LifecycleOwner, Saved
                     commit(if (fullWidth) FULL_WIDTH[action.text] ?: action.text else action.text)
                     composer?.forgetContext()
                 }
-            is KeyAction.SelectCandidate -> composer?.select(action.index)?.let(::commit)
+            is KeyAction.SelectCandidate -> composer?.select(action.text)?.let(::commit)
             KeyAction.Separator ->
                 if (composer != null && composer.rawInput.isNotEmpty()) {
                     composer.type('-')
