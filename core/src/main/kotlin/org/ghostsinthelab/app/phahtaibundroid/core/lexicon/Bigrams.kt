@@ -3,7 +3,6 @@ package org.ghostsinthelab.app.phahtaibundroid.core.lexicon
 import java.io.BufferedReader
 import java.io.InputStream
 import java.io.Writer
-import java.util.IdentityHashMap
 
 /**
  * Word-pair (bigram) counts between [LexiconEntry]s: how often entry `b` directly follows entry
@@ -14,7 +13,7 @@ import java.util.IdentityHashMap
  * `Long` key in a sorted array searched by binary search.
  */
 class Bigrams private constructor(
-    private val vocabulary: IdentityHashMap<LexiconEntry, Int>,
+    private val vocabulary: HashMap<LexiconEntry, Int>,
     private val keys: LongArray,
     private val counts: IntArray,
 ) {
@@ -41,12 +40,12 @@ class Bigrams private constructor(
          */
         const val CORPUS_WEIGHT = 20
 
-        val NONE = Bigrams(IdentityHashMap(), LongArray(0), IntArray(0))
+        val NONE = Bigrams(HashMap(), LongArray(0), IntArray(0))
 
         private fun key(a: Int, b: Int) = (a.toLong() shl 32) or b.toLong()
 
         fun of(pairs: Collection<Pair>): Bigrams {
-            val vocabulary = IdentityHashMap<LexiconEntry, Int>()
+            val vocabulary = HashMap<LexiconEntry, Int>()
             val byKey = HashMap<Long, Int>(pairs.size * 2)
             for (p in pairs) {
                 val a = vocabulary.getOrPut(p.first) { vocabulary.size }
@@ -96,7 +95,7 @@ class Bigrams private constructor(
                 counts[size++] = count
             }
             if (size == 0) return NONE
-            val vocabulary = IdentityHashMap<LexiconEntry, Int>(wordIds.size)
+            val vocabulary = HashMap<LexiconEntry, Int>(wordIds.size)
             for (e in entries) {
                 if (e.hanlo !in hanloForms) continue
                 val id = wordIds[e.hanlo + '\t' + e.romanization] ?: continue

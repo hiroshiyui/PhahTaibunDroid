@@ -23,7 +23,7 @@ internal class PhraseFinder(
     private val tolerance: SpellingTolerance,
 ) {
     private val bigrams: Bigrams = lexicon.bigrams
-    private val totalWeight: Double = lexicon.entries.sumOf { it.weight.toLong() }.toDouble().coerceAtLeast(1.0)
+    private val totalWeight: Double = lexicon.totalWeight.toDouble().coerceAtLeast(1.0)
 
     /** `SCALE · ln(totalWeight)`: added to a path score to compare it with a single entry's `SCALE · ln(weight)`. */
     val scoreOffset: Int = (SCALE * ln(totalWeight)).toInt()
@@ -147,7 +147,7 @@ internal class PhraseFinder(
     /** Adds [state] to [beam] (best first), keeping only the best state per last word. */
     private fun insert(beam: ArrayList<State>, state: State) {
         if (beam.size == BEAM && beam.last().score >= state.score) return
-        val same = beam.indexOfFirst { it.entry === state.entry }
+        val same = beam.indexOfFirst { it.entry == state.entry }
         if (same >= 0) {
             if (beam[same].score >= state.score) return
             beam.removeAt(same)

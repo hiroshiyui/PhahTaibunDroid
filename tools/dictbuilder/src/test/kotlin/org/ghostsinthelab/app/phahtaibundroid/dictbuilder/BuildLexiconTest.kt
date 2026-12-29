@@ -1,6 +1,7 @@
 package org.ghostsinthelab.app.phahtaibundroid.dictbuilder
 
 import org.ghostsinthelab.app.phahtaibundroid.core.lexicon.Lexicon
+import org.ghostsinthelab.app.phahtaibundroid.core.lexicon.LexiconData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -86,6 +87,18 @@ class BuildLexiconTest {
         for (credit in listOf("CC BY-SA 4.0", "CC0", "Wiktionary")) assertTrue("$credit in $credits", credits.any { credit in it })
         // No corpus, so no word pairs and no credit for one.
         assertTrue(bigrams.readLines().all { it.startsWith("#") && "iCorpus" !in it })
+    }
+
+    @Test
+    fun packedLexiconHasTheSameWords() {
+        build()
+        val packed = File(folder.root, "new/lexicon.bin")
+        PackLexicon.main(arrayOf(lexicon.path, packed.path))
+        val words = packed.inputStream().use(LexiconData::read).entries
+        assertEquals(entries(), words.associate { "${it.hanlo} ${it.romanization}" to (it.weight to it.hanloPoj) })
+
+        lexicon.writeText("# no words\n")
+        assertThrows(IllegalArgumentException::class.java) { PackLexicon.main(arrayOf(lexicon.path, packed.path)) }
     }
 
     @Test

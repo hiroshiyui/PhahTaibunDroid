@@ -17,7 +17,7 @@ import org.junit.BeforeClass
 import org.junit.Test
 import java.io.File
 
-/** Sanity checks against the real compiled lexicon shipped in the app's assets. */
+/** Sanity checks against the real compiled lexicon, which the app ships in packed form. */
 class LexiconAssetTest {
     companion object {
         private lateinit var engine: CandidateEngine
@@ -26,7 +26,7 @@ class LexiconAssetTest {
         @BeforeClass
         @JvmStatic
         fun load() {
-            val file = File("../app/src/main/assets/lexicon.tsv")
+            val file = File("../data/lexicon.tsv")
             assumeTrue("lexicon asset not built", file.isFile)
             val start = System.nanoTime()
             val entries = file.inputStream().use(Lexicon::readEntries)

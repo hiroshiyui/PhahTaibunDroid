@@ -6,7 +6,7 @@ argument-hint: a missing word and how it was typed, a source to evaluate, or "re
 
 # Dictionary Maintenance
 
-You are maintaining the dictionary of Phah Taibun Droid. `app/src/main/assets/lexicon.tsv` is generated: never edit it by hand.
+You are maintaining the dictionary of Phah Taibun Droid. `data/lexicon.tsv` is generated: never edit it by hand.
 
 | Input | Role | License |
 |-------|------|---------|
@@ -33,7 +33,7 @@ You are maintaining the dictionary of Phah Taibun Droid. `app/src/main/assets/le
 
 1. Keep the current lexicon for comparison, and make sure `data/sources/` is there (`scripts/fetch-lexicon-sources.sh`):
    ```sh
-   git show HEAD:app/src/main/assets/lexicon.tsv > <scratchpad>/lexicon.old.tsv
+   git show HEAD:data/lexicon.tsv > <scratchpad>/lexicon.old.tsv
    ```
 2. Download the two inputs into the scratchpad; the first is about 160 MB, so do it in the background:
    ```sh

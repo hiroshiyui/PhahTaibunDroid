@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Suggestions take about a third of the time to compute (Nokia G50: 8 → 3 ms per key).
+- The dictionary is stored in a compact binary form. It takes about 3.6 MB of memory instead of 12.8, and loads in two thirds of the time.
 
 ### Fixed
 

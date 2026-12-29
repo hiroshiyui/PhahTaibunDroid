@@ -23,7 +23,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-LEXICON = ROOT / "app/src/main/assets/lexicon.tsv"
+LEXICON = ROOT / "data/lexicon.tsv"
 OUTPUT = ROOT / "data/wiktionary-words.tsv"
 
 TABLE = "{urn:oasis:names:tc:opendocument:xmlns:table:1.0}"

@@ -4,7 +4,7 @@ import android.graphics.Paint
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.ghostsinthelab.app.phahtaibundroid.R
-import org.ghostsinthelab.app.phahtaibundroid.core.lexicon.Lexicon
+import org.ghostsinthelab.app.phahtaibundroid.core.lexicon.LexiconData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,7 +19,7 @@ class FallbackGlyphsTest {
     fun everyLexiconCharacterCanBeDrawn() {
         val system = Paint()
         val fallback = Paint().apply { typeface = context.resources.getFont(R.font.taigi_fallback) }
-        val characters = context.assets.open("lexicon.tsv").use(Lexicon::readEntries)
+        val characters = context.assets.open("lexicon.bin").use(LexiconData::read).entries
             .flatMapTo(HashSet()) { entry -> (entry.hanlo + entry.hanloPoj.orEmpty()).codePoints().toArray().asList() }
             .filter { Character.getType(it) != Character.NON_SPACING_MARK.toInt() }
             .map { String(Character.toChars(it)) }

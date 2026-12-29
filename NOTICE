@@ -14,7 +14,7 @@ each under its own copyright and license.
 Dictionary data
 ===============================================================================
 
-The lexicon shipped in this product (app/src/main/assets/lexicon.tsv) is
+The lexicon shipped in this product (data/lexicon.tsv, packed as lexicon.bin) is
 compiled from datasets published by the ChhoeTaigi project
 (ChhoeTaigi 找台語：台語字詞資料庫, part of 台文雞絲麵 Tâibûn Kesimī), and from
 words of Wiktionary that those datasets lack:

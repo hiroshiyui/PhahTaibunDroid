@@ -59,4 +59,4 @@ Rerun with `--failure-screenshot <scratchpad>/fail.png` and look at the image to
 
 - **"timed out waiting for the keyboard":** the emulator reports a hardware keyboard. The service forces its view to show on emulators, but if the device isn't recognised as one, run `adb shell settings put secure show_ime_with_hard_keyboard 1`. The script restores that setting afterwards.
 - **"Unknown input method" right after installing:** the script retries for 15 s. If it keeps failing, the APK didn't install; check the `adb install` output.
-- **Different candidates:** ranking depends on the lexicon (`app/src/main/assets/lexicon.tsv`) and the default fuzzy rules. The script clears word history and resets settings during the run, so differences come from the code or data, not the device.
+- **Different candidates:** ranking depends on the lexicon (`data/lexicon.tsv`) and the default fuzzy rules. The script clears word history and resets settings during the run, so differences come from the code or data, not the device.

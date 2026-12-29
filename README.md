@@ -76,9 +76,9 @@ Every push and pull request runs the unit tests, lint and a debug build on GitHu
 
 每次推送與拉取請求都會在 GitHub Actions 上執行單元測試、lint 檢查並組建除錯版。正式版 APK 由維護者以標記的釋出提交自行簽署（Android Studio → Build → Generate Signed APK），簽署金鑰不在原始碼庫中。
 
-The dictionary is committed as `app/src/main/assets/lexicon.tsv`. To regenerate it from the upstream datasets:
+The dictionary is committed as `data/lexicon.tsv`. To regenerate it from the upstream datasets:
 
-辭典已以 `app/src/main/assets/lexicon.tsv` 納入版本控制。若要從上游資料集重新產生：
+辭典已以 `data/lexicon.tsv` 納入版本控制。若要從上游資料集重新產生：
 
 ```sh
 ./scripts/fetch-lexicon-sources.sh

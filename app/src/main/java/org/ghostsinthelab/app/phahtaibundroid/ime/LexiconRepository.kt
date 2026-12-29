@@ -9,16 +9,17 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.ghostsinthelab.app.phahtaibundroid.core.lexicon.Bigrams
 import org.ghostsinthelab.app.phahtaibundroid.core.lexicon.Lexicon
+import org.ghostsinthelab.app.phahtaibundroid.core.lexicon.LexiconData
 import org.ghostsinthelab.app.phahtaibundroid.core.romanization.FuzzyRule
 
 /**
- * Process-wide lexicon. Parsing the ~88k-entry asset and its word-pair counts takes a noticeable
+ * Process-wide lexicon. Loading and indexing the ~93k words and their word-pair counts takes a noticeable
  * moment, so it is done once, off the main thread, and the index is rebuilt only when the fuzzy
  * rules change.
  */
 object LexiconRepository {
     private const val TAG = "LexiconRepository"
-    private const val ASSET = "lexicon.tsv"
+    private const val ASSET = "lexicon.bin"
     private const val BIGRAM_ASSET = "bigrams.tsv"
     private val mutex = Mutex()
     private var current: Lexicon? = null
@@ -29,9 +30,9 @@ object LexiconRepository {
             val start = SystemClock.elapsedRealtime()
             val loaded = current ?: run {
                 val assets = context.applicationContext.assets
-                val entries = assets.open(ASSET).use(Lexicon::readEntries)
-                val bigrams = assets.open(BIGRAM_ASSET).use { Bigrams.read(it, entries) }
-                Lexicon(entries, rules, bigrams)
+                val data = assets.open(ASSET).use(LexiconData::read)
+                val bigrams = assets.open(BIGRAM_ASSET).use { Bigrams.read(it, data.entries) }
+                Lexicon(data, rules, bigrams)
             }
             loaded.withRules(rules).also {
                 Log.i(TAG, "lexicon ready: ${it.entries.size} entries in ${SystemClock.elapsedRealtime() - start} ms")

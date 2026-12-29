@@ -20,7 +20,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent.parent
-LEXICON = ROOT / "app/src/main/assets/lexicon.tsv"
+LEXICON = ROOT / "data/lexicon.tsv"
 OUTPUT = ROOT / "app/src/main/res/font/taigi_fallback.ttf"
 NAME = "Phah Taibun Fallback"
 UNITS_PER_EM = 1000

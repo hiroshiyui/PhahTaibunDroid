@@ -31,12 +31,12 @@ dependencies {
 val sourcesDir = rootProject.layout.projectDirectory.dir("data/sources")
 val wiktionaryWords = rootProject.layout.projectDirectory.file("data/wiktionary-words.tsv")
 val commonWords = rootProject.layout.projectDirectory.file("data/common-words.tsv")
-val lexiconAsset = rootProject.layout.projectDirectory.file("app/src/main/assets/lexicon.tsv")
+val lexiconAsset = rootProject.layout.projectDirectory.file("data/lexicon.tsv")
 val bigramAsset = rootProject.layout.projectDirectory.file("app/src/main/assets/bigrams.tsv")
 
 tasks.register<JavaExec>("buildLexicon") {
     group = "phahtaibun"
-    description = "Compiles data/sources/ into app/src/main/assets/lexicon.tsv and bigrams.tsv"
+    description = "Compiles data/sources/ into data/lexicon.tsv and app/src/main/assets/bigrams.tsv"
     classpath = sourceSets["main"].runtimeClasspath
     mainClass.set(application.mainClass)
     args(

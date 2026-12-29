@@ -48,7 +48,48 @@ android {
     }
 }
 
+// Packs data/lexicon.tsv into the compact binary asset the app loads (see LexiconData in :core).
+abstract class PackLexiconTask : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val lexicon: RegularFileProperty
+
+    @get:Classpath
+    abstract val packer: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val assets: DirectoryProperty
+
+    @get:Inject
+    abstract val exec: ExecOperations
+
+    @TaskAction
+    fun pack() {
+        exec.javaexec {
+            classpath = packer
+            mainClass.set("org.ghostsinthelab.app.phahtaibundroid.dictbuilder.PackLexicon")
+            args(lexicon.get().asFile.path, assets.file("lexicon.bin").get().asFile.path)
+        }.assertNormalExitValue()
+    }
+}
+
+val lexiconPacker = configurations.create("lexiconPacker") {
+    isCanBeConsumed = false
+    attributes { attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME)) }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val pack = tasks.register<PackLexiconTask>("pack${variant.name.replaceFirstChar { it.uppercase() }}Lexicon") {
+            lexicon.set(rootProject.layout.projectDirectory.file("data/lexicon.tsv"))
+            packer.from(lexiconPacker)
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(pack, PackLexiconTask::assets)
+    }
+}
+
 dependencies {
+    lexiconPacker(project(":tools:dictbuilder"))
     implementation(project(":core"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
