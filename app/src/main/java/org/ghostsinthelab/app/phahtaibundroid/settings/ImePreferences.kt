@@ -1,6 +1,7 @@
 package org.ghostsinthelab.app.phahtaibundroid.settings
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import org.ghostsinthelab.app.phahtaibundroid.core.engine.OutputMode
 import org.ghostsinthelab.app.phahtaibundroid.core.romanization.FuzzyRule
@@ -29,6 +30,14 @@ class ImePreferences(context: Context) {
     var tolerateMisspelling: Boolean
         get() = prefs.getBoolean(KEY_TOLERATE_MISSPELLING, true)
         set(value) = prefs.edit { putBoolean(KEY_TOLERATE_MISSPELLING, value) }
+
+    /** Calls [onChange] after any setting changes, until the returned function is called. */
+    fun observe(onChange: () -> Unit): () -> Unit {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> onChange() }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        // The preferences hold the listener weakly; the returned function keeps it alive.
+        return { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 
     private inline fun <reified T : Enum<T>> enumOrNull(name: String?): T? =
         enumValues<T>().firstOrNull { it.name == name }

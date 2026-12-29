@@ -14,6 +14,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Punctuation in password, web address, email and similar fields was typed in full-width form (`。` for `.`) while the output was set to Hàn-lô.
+- The enter key showed an action such as Done in multi-line fields where it starts a new line.
+- In slow apps, typing on right after choosing a word could break up the next word.
+- Word history learned just before the keyboard was restarted could be lost, and a failed save was not retried. When the history is full, the words chosen longest ago are now dropped, whether or not they were shown since.
+- The default output in the settings did not follow a change made on the keyboard.
 - Some candidates were shown as empty boxes. Rare characters that the device's fonts lack, such as 𠢕 and 𥍉, are now drawn on the keyboard with a small bundled font, and private-use codes in the dictionary data, which no font can draw, are replaced by romanization (`放sak`).
 
 ## [0.1.2] - 2026-10-13

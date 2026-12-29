@@ -1,6 +1,11 @@
 package org.ghostsinthelab.app.phahtaibundroid.ime
 
 import android.provider.Settings
+import android.text.InputType
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
+import android.widget.FrameLayout
 import androidx.annotation.StringRes
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -150,6 +155,65 @@ class PhahTaibunInputMethodServiceTest {
         awaitFieldText("")
     }
 
+    @Test
+    fun addressAndPasswordFieldsGetTheCharactersOnTheKeys() {
+        for (variation in listOf(InputType.TYPE_TEXT_VARIATION_URI, InputType.TYPE_TEXT_VARIATION_PASSWORD)) {
+            val field = openEditor(InputType.TYPE_CLASS_TEXT or variation)
+            for (key in listOf("a", ".", ",")) button(key).click()
+            keyDescribed(R.string.key_layer_symbols).click()
+            for (key in listOf("!", "?", ":")) button(key).click()
+            poll("Half-width punctuation") { editorText(field).takeIf { it == "a.,!?:" } }
+        }
+    }
+
+    @Test
+    fun punctuationIsFullWidthInHanlo() {
+        val field = openEditor(InputType.TYPE_CLASS_TEXT)
+        for (key in listOf(".", ",")) button(key).click()
+        poll("Full-width punctuation") { editorText(field).takeIf { it == "。，" } }
+    }
+
+    @Test
+    fun enterKeyShowsWhatItDoes() {
+        openEditor(InputType.TYPE_CLASS_TEXT, EditorInfo.IME_ACTION_DONE)
+        keyDescribed(R.string.key_done)
+        val field = openEditor(
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE,
+            EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_ENTER_ACTION,
+        )
+        keyDescribed(R.string.key_enter).click()
+        poll("New line") { editorText(field).takeIf { it == "\n" } }
+    }
+
+    /** Replaces the settings screen with a text field of the given kind, and focuses it. */
+    private fun openEditor(inputType: Int, imeOptions: Int = EditorInfo.IME_ACTION_UNSPECIFIED): EditText {
+        lateinit var field: EditText
+        activity.scenario.onActivity { activity ->
+            field = EditText(activity)
+            field.inputType = inputType
+            field.imeOptions = imeOptions
+            activity.setContentView(FrameLayout(activity).apply {
+                setPadding(0, EDITOR_TOP, 0, 0)
+                addView(field)
+            })
+        }
+        showKeyboard()
+        // The keyboard may still be showing for the previous field.
+        poll("Connection to the field") {
+            var active = false
+            activity.scenario.onActivity { active = it.getSystemService(InputMethodManager::class.java).isActive(field) }
+            true.takeIf { active }
+        }
+        device.waitForIdle()
+        return field
+    }
+
+    private fun editorText(field: EditText): String {
+        var text = ""
+        activity.scenario.onActivity { text = field.text.toString() }
+        return text
+    }
+
     /**
      * Focuses the "Try it" field until the keyboard shows. Right after the IME has been selected
      * (or its process restarted) the first request may get lost while the system binds it.
@@ -222,6 +286,7 @@ class PhahTaibunInputMethodServiceTest {
         private const val LOAD_TIMEOUT = 30_000L
         private const val POLL_INTERVAL = 100L
         private const val SHOW_ATTEMPTS = 3
+        private const val EDITOR_TOP = 300
         private const val EDIT_TEXT = "android.widget.EditText"
         private const val IME_ID =
             "org.ghostsinthelab.app.phahtaibundroid/.ime.PhahTaibunInputMethodService"

@@ -6,6 +6,7 @@ import org.ghostsinthelab.app.phahtaibundroid.core.engine.FrequencyHistory
 import org.ghostsinthelab.app.phahtaibundroid.core.lexicon.Lexicon
 import org.ghostsinthelab.app.phahtaibundroid.core.lexicon.LexiconEntry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -101,6 +102,35 @@ class HistoryTest {
         val loaded = FrequencyHistory().apply { load(StringReader("3\tsi5\t時\n2\tgua2\t我\n")) }
         assertTrue(loaded.boost("時", "si5") > 0)
         assertEquals(0, loaded.pairBoost(gua, si5))
+    }
+
+    @Test
+    fun wordsChosenLongestAgoAreDroppedEvenIfShown() {
+        val history = FrequencyHistory(maxEntries = 2)
+        history.record("我", "gua2")
+        history.record("你", "li2")
+        history.boost("我", "gua2") // merely shown as a candidate
+        history.record("是", "si7")
+        assertEquals(0, history.boost("我", "gua2"))
+        assertTrue(history.boost("你", "li2") > 0)
+        history.record("你", "li2") // chosen again, so 是 is now the oldest
+        history.record("時", "si5")
+        assertEquals(0, history.boost("是", "si7"))
+        assertTrue(history.boost("你", "li2") > 0)
+    }
+
+    @Test
+    fun changesDuringASaveStayUnsaved() {
+        val history = FrequencyHistory()
+        assertFalse(history.dirty)
+        history.record("我", "gua2")
+        val revision = history.save(StringWriter())
+        assertTrue(history.dirty) // written, but not known to be stored
+        history.record("你", "li2")
+        history.markSaved(revision)
+        assertTrue(history.dirty)
+        history.markSaved(history.save(StringWriter()))
+        assertFalse(history.dirty)
     }
 
     @Test

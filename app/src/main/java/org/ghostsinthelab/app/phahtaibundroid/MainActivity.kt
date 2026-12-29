@@ -35,6 +35,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -132,6 +133,11 @@ private fun SettingsScreen(prefs: ImePreferences) {
     var mode by remember { mutableStateOf(prefs.outputMode) }
     var rules by remember { mutableStateOf(prefs.fuzzyRules) }
     var tolerant by remember { mutableStateOf(prefs.tolerateMisspelling) }
+    // The keyboard changes the output mode too, for example in the "Try it" tab.
+    DisposableEffect(prefs) {
+        val stop = prefs.observe { mode = prefs.outputMode }
+        onDispose { stop() }
+    }
     // Saveable: a language change recreates the activity, which should stay on the same tab.
     var tab by rememberSaveable { mutableStateOf(SettingsTab.GENERAL) }
 

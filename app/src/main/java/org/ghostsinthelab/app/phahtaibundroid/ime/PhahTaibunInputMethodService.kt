@@ -22,14 +22,12 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.ghostsinthelab.app.phahtaibundroid.core.engine.CandidateEngine
 import org.ghostsinthelab.app.phahtaibundroid.core.engine.Composer
-import org.ghostsinthelab.app.phahtaibundroid.core.engine.FrequencyHistory
+import org.ghostsinthelab.app.phahtaibundroid.core.engine.CompositionTracker
 import org.ghostsinthelab.app.phahtaibundroid.core.engine.OutputMode
 import org.ghostsinthelab.app.phahtaibundroid.core.engine.SyllablePatterns
 import org.ghostsinthelab.app.phahtaibundroid.core.engine.UserHistory
@@ -38,7 +36,6 @@ import org.ghostsinthelab.app.phahtaibundroid.ime.ui.KeyboardScreen
 import org.ghostsinthelab.app.phahtaibundroid.settings.AppLanguage
 import org.ghostsinthelab.app.phahtaibundroid.settings.ImePreferences
 import org.ghostsinthelab.app.phahtaibundroid.ui.theme.PhahTaibunTheme
-import java.io.File
 
 /**
  * The Taigi input method. A thin adapter: keystrokes go to [Composer] (in `:core`), and its
@@ -55,8 +52,7 @@ class PhahTaibunInputMethodService : InputMethodService(), LifecycleOwner, Saved
 
     private val state = KeyboardState()
     private lateinit var prefs: ImePreferences
-    private val history = FrequencyHistory()
-    private val historyFile by lazy { File(filesDir, "history.tsv") }
+    private val history by lazy { HistoryRepository.history(this) }
 
     /** Disabled in incognito fields so nothing typed there influences later suggestions. */
     private var learning = true
@@ -74,11 +70,10 @@ class PhahTaibunInputMethodService : InputMethodService(), LifecycleOwner, Saved
     /** Set when we commit text, so the editor's next selection update isn't taken for a cursor move. */
     private var ownEditPending = false
 
-    private val historySaveScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
     /** `null` until the lexicon has loaded. */
     private var composer: Composer? = null
     private var composingShown = false
+    private val compositionTracker = CompositionTracker()
 
     /**
      * Emulators report the host's keyboard as a hardware keyboard, which hides soft keyboards
@@ -93,9 +88,7 @@ class PhahTaibunInputMethodService : InputMethodService(), LifecycleOwner, Saved
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
         prefs = ImePreferences(this)
         lifecycleScope.launch {
-            withContext(Dispatchers.IO) {
-                runCatching { historyFile.reader().use(history::load) }
-            }
+            HistoryRepository.load(this@PhahTaibunInputMethodService)
             loadEngine()
         }
     }
@@ -143,7 +136,8 @@ class PhahTaibunInputMethodService : InputMethodService(), LifecycleOwner, Saved
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
         state.directInput = isDirectInput(info)
         learning = info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING == 0
-        state.enterAction = info.imeOptions and EditorInfo.IME_MASK_ACTION
+        state.enterAction = enterAction(info)
+        compositionTracker.reset()
         state.offerSwitchKey = offerSwitchingToNextInputMethod()
         state.layer = if (isNumericField(info)) KeyboardLayer.SYMBOLS else KeyboardLayer.LETTERS
         state.shifted = false
@@ -168,7 +162,7 @@ class PhahTaibunInputMethodService : InputMethodService(), LifecycleOwner, Saved
         composer?.reset()
         composingShown = false
         render()
-        saveHistory()
+        HistoryRepository.save(this)
         // Also reached from super.onDestroy(); only pause a lifecycle that is actually resumed.
         if (lifecycleRegistry.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
             lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
@@ -183,7 +177,8 @@ class PhahTaibunInputMethodService : InputMethodService(), LifecycleOwner, Saved
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         // The cursor left the composing region (user tapped elsewhere): keep the text as is.
         val composer = composer ?: return
-        if (composer.isComposing && (newSelStart != candidatesEnd || newSelEnd != candidatesEnd)) {
+        val left = compositionTracker.onReport(composer.isComposing, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        if (left) {
             currentInputConnection?.finishComposingText()
             composer.reset()
             composingShown = false
@@ -192,6 +187,9 @@ class PhahTaibunInputMethodService : InputMethodService(), LifecycleOwner, Saved
             // After our own commit the cursor moves with the text; any other move (a tap elsewhere,
             // a selection) means the next word doesn't follow the last one.
             if (ownEditPending && newSelStart == newSelEnd) ownEditPending = false else composer.forgetContext()
+        } else if (candidatesStart < 0) {
+            // A late report of our own commit, the next word being typed already.
+            ownEditPending = false
         }
     }
 
@@ -202,7 +200,7 @@ class PhahTaibunInputMethodService : InputMethodService(), LifecycleOwner, Saved
     override fun onDestroy() {
         // super.onDestroy() finishes the input view, which needs a not-yet-destroyed lifecycle.
         super.onDestroy()
-        saveHistory()
+        HistoryRepository.save(this)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
     }
 
@@ -239,7 +237,9 @@ class PhahTaibunInputMethodService : InputMethodService(), LifecycleOwner, Saved
                     composer.type(SyllablePatterns.WILDCARD)
                 } else {
                     finishComposition()
-                    commit(if (state.mode == OutputMode.HANLO) FULL_WIDTH[action.text] ?: action.text else action.text)
+                    // Passwords, addresses and the like need exactly the character on the key.
+                    val fullWidth = state.mode == OutputMode.HANLO && !state.directInput
+                    commit(if (fullWidth) FULL_WIDTH[action.text] ?: action.text else action.text)
                     composer?.forgetContext()
                 }
             is KeyAction.SelectCandidate -> composer?.select(action.index)?.let(::commit)
@@ -291,6 +291,7 @@ class PhahTaibunInputMethodService : InputMethodService(), LifecycleOwner, Saved
         val composer = composer
         val preview = composer?.preview().orEmpty()
         val composing = composer?.isComposing == true
+        if (composing && !composingShown) compositionTracker.onCompositionStarted()
         // Also clear the region when backspace has just emptied the composition.
         if (composing || composingShown) currentInputConnection?.setComposingText(preview, 1)
         composingShown = composing
@@ -298,28 +299,17 @@ class PhahTaibunInputMethodService : InputMethodService(), LifecycleOwner, Saved
         state.candidates = composer?.displayCandidates().orEmpty()
     }
 
+    /** What the enter key does in this editor; `IME_ACTION_NONE` if it wants a new line instead. */
+    private fun enterAction(info: EditorInfo): Int =
+        if (info.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) EditorInfo.IME_ACTION_NONE
+        else info.imeOptions and EditorInfo.IME_MASK_ACTION
+
     private fun sendEnter() {
-        val info = currentInputEditorInfo
-        val action = info?.imeOptions?.and(EditorInfo.IME_MASK_ACTION) ?: EditorInfo.IME_ACTION_NONE
-        val noEnterAction = info != null && info.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0
-        if (!noEnterAction && action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED) {
+        val action = currentInputEditorInfo?.let(::enterAction) ?: EditorInfo.IME_ACTION_NONE
+        if (action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED) {
             currentInputConnection?.performEditorAction(action)
         } else {
             sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
-        }
-    }
-
-    private fun saveHistory() {
-        if (!history.dirty) return
-        // Not lifecycleScope: a save started during onDestroy must not be cancelled with it.
-        historySaveScope.launch {
-            synchronized(historyFile) {
-                runCatching {
-                    val tmp = File(historyFile.path + ".tmp")
-                    tmp.writer().use(history::save)
-                    tmp.renameTo(historyFile)
-                }
-            }
         }
     }
 

@@ -84,6 +84,15 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun outputFollowsAChangeMadeOnTheKeyboard() {
+        for ((mode, label) in listOf(OutputMode.ROMAN to R.string.settings_roman, OutputMode.HANLO to R.string.settings_hanlo)) {
+            prefs.outputMode = mode
+            compose.waitForIdle()
+            choice(label).performScrollTo().assertIsSelected()
+        }
+    }
+
+    @Test
     fun choosingRomanizationAndOutputPersists() {
         choice(R.string.settings_poj).performScrollTo().performClick().assertIsSelected()
         assertEquals(RomanSystem.POJ, prefs.romanSystem)
