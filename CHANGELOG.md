@@ -11,6 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Words spelled nearly like the input are offered below exact matches, without enabling any fuzzy rule: one merged sound (`kansia` for `kam-siā`), a Mandarin-style rime (`tensi` for `tiān-sī`), or one missing, extra, swapped or neighbouring letter (`kmasia`) per syllable. Input with a tone on every syllable is taken as spelled. A new setting on the Fuzzy matching tab turns this off; with the fuzzy options off too, only standard spellings match.
 - More initials are understood: `w` for `u`, `y` for `i`, `r` for `j`, `f` for `h`/`hu`, `v` for `b`, `sh` for `s`.
 
+### Fixed
+
+- Some candidates were shown as empty boxes. Rare characters that the device's fonts lack, such as 𠢕 and 𥍉, are now drawn on the keyboard with a small bundled font, and private-use codes in the dictionary data, which no font can draw, are replaced by romanization (`放sak`).
+
 ## [0.1.2] - 2026-10-13
 
 ### Changed

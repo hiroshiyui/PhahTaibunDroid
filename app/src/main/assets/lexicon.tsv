@@ -980,7 +980,7 @@ am蜅蠐	am1-poo1-tshe5	2
 紅面番鴨	Ang5-bin7-huan1-ah4	3
 紅帽仔	ang5-bo7-a2	2
 紅木	ang5-bok8	4
-紅	ang5-bu5	2
+紅bû	ang5-bu5	2
 紅尾	ang5-bue2	2
 紅尾仔草	ang5-bue2-a2-tshau2	3
 紅嬰	ang5-enn1	2
@@ -1814,7 +1814,7 @@ bā-tshē	ba7-tshe7	4	bā-chhē
 肉丸	bah4-uan5	3
 肉圓	bah4-uan5	2
 肉丸面	bah4-uan5-bin7	2
-肉	bah4-un1	2
+肉un	bah4-un1	2
 覓仔	bah8-a2	5
 bai-óo-lín	bai1-oo2-lin2	3	bai-ó͘-lín
 bái	bai2	2
@@ -2353,7 +2353,7 @@ bàng-kah	bang3-kah4	3
 望安	Bang7-an1	2
 網目	bang7-bak8	2
 望月占星	bang7-gueh8-tsiam1-tshenn1	3
-網	bang7-hiat4	2
+網hiat	bang7-hiat4	2
 夢鄉	bang7-hiong1	2
 網紅	bang7-hong5	3
 夢幻	bang7-huan3	2
@@ -4169,7 +4169,7 @@ bín	bin2	2
 無像	bo5-siang5	6
 無像款	bo5-siang5-khuan2	2
 無像	bo5-siang7	2
-無款	bo5-siang7-khuan2	3
+無siāng款	bo5-siang7-khuan2	3
 無聲	bo5-siann1	4
 無聲無說	bo5-siann1-bo5-seh4	3
 無啥	bo5-siann2	2
@@ -8746,7 +8746,7 @@ hân	han5	2
 寒假	han5-ka3	2
 寒氣	han5-khi3	2
 反抗	han5-khoo2	3
-球	han5-kiu5	3
+hân球	han5-kiu5	3
 韓國	Han5-kok4	2
 韓國鹹菜	han5-kok4 kiam5-tshai3	3
 韓國醬菜	han5-kok4 tsiunn3-tshai3	3
@@ -9898,8 +9898,7 @@ hia	hia1	4
 瓦壟	hia7-ling5	2
 瓦phè	hia7-phe3	2
 瓦鉼	hia7-phiann2	4
-瓦phuè	hia7-phue3	2	瓦phòe
-瓦	hia7-phue3	2
+瓦phuè	hia7-phue3	4	瓦phòe
 瓦杮仔	hia7-phue3-a2	3
 瓦sian	hia7-san1	4
 瓦sian	hia7-sian1	11
@@ -10665,7 +10664,7 @@ hìnn	hinn3	12	hìⁿ
 噓哈	hinn3-hannh4	2
 噓嚇叫	hinn3-heh4-kio3	6
 hìnn-sak	hinn3-sak4	6	hìⁿ-sak
-幌	hinn3-sak4	6
+幌sak	hinn3-sak4	6
 挕捒	hinn3-sak4	3
 hìnn掉	hinn3-tiau7	2	hìⁿ掉
 幌掉	hinn3-tiau7	2
@@ -11033,7 +11032,7 @@ hit手	hit4-tshiu2	2
 朽爛	hiu2-nua7	2
 hiù	hiu3	8
 溴	hiu3	3
-芳水	hiu3 phang1-tsui2	3
+hiù芳水	hiu3 phang1-tsui2	3
 溴禮	hiu3-le2	2
 hiù芳水	hiu3-phang1-tsui2	2
 ヒューズ	hiu3-suh4	3
@@ -12270,7 +12269,7 @@ hông發	hong5-huat4	8
 鳳尾蕉	hong7-be2-tsio1	1
 鳳鳴	Hong7-bing5	3
 奉命	hong7-bing7	2
-鳳	hong7-bu5	2
+鳳bû	hong7-bu5	2
 鳳尾筆	hong7-bue2-pit4	2
 鳳尾竹	hong7-bue2-tik4	4
 鳳尾草	hong7-bue2-tshau2	4
@@ -14423,7 +14422,7 @@ hué目	hue2-bak8	4	hóe目
 貨範	hue3-pan7	4
 貨幣	hue3-pe3	2
 廢票	hue3-phio3	2
-廢	hue3-sak4	2
+廢sak	hue3-sak4	2
 歲聲	hue3-siann1	14
 貨色	hue3-sik4	2
 貨身	hue3-sin1	2
@@ -14762,7 +14761,7 @@ huê	hue5	6	hôe
 瓷	hui5	6
 磁仔	hui5-a2	8
 瓷仔	hui5-a2	7
-瓷仔	hui5-a2-phue3	2
+瓷仔phuè	hui5-a2-phue3	2	瓷仔phòe
 磁仔土	hui5-a2-thoo5	4
 瓷仔土	hui5-a2-thoo5	2
 瓷仔店	hui5-a2-tiam3	3
@@ -15722,8 +15721,8 @@ ià落落	ia3-lak4-lak4	6
 夜雁	ia7-gan7	2
 夜合	ia7-hap8	2
 夜校	ia7-hau7	2
+夜hîng	ia7-hing5	2	夜hêng
 夜行	ia7-hing5	2
-夜	ia7-hing5	2
 也好	ia7-ho2	4
 夜遊	ia7-iu5	2
 夜間	ia7-kan1	2
@@ -18688,7 +18687,7 @@ jiâu皮	jiau5-phue5	2
 皺巡	jiau5-sun5	3
 皺竹	jiau5-tik4	2
 皺桐	jiau5-tong5	2
-鱙	jiau5-un1	2
+鱙un	jiau5-un1	2
 ji̍h	jih8	4
 ji̍h破	jih8-phua3	2
 ji̍h電鈴	jih8-tian7-ling5	2
@@ -19390,7 +19389,7 @@ jê	jue5	2
 加害	ka1-hai7	2
 嘉許	ka1-hi2	2
 嘉興	Ka1-hing1	2
-鵁	ka1-hing5	2
+鵁hîng	ka1-hing5	2	鵁hêng
 家鄉	ka1-hiong1	2
 家園	ka1-hng5	2
 嘉禾	Ka1-ho5	2
@@ -19461,7 +19460,7 @@ jê	jue5	2
 加權	ka1-kuan5	2
 加高	ka1-kuan5	2
 加蚋吧	ka1-la5-pa1	2
-嘉	ka1-lah8	2
+嘉la̍h	ka1-lah8	2
 加蚋仔	Ka1-lah8-a2	3
 鮫鰳魚	ka1-lah8-hi5	2
 鮫鰳魚	ka1-lah8-hu5	1
@@ -19643,7 +19642,7 @@ ka-tsuē	ka1-tse7	1	ka-chōe
 咳啾	ka1-tshiunn3	2
 茭tsì	ka1-tsi3	4	茭chì
 加薦仔	ka1-tsi3-a2	6
-嘉	ka1-tsi5	2
+嘉tsî	ka1-tsi5	2	嘉chî
 加車藤	ka1-tsia1-tin5	3
 胛脊	ka1-tsiah4	6
 胛脊後	ka1-tsiah4-au7	4
@@ -19664,7 +19663,7 @@ ka剪蟲	ka1-tsian2-thang5	2
 佳作	ka1-tsok4	2
 家族	ka1-tsok8	2
 茭tsì	ka1-tsu3	2	茭chì
-嘉	ka1-tsu5	1
+嘉tsû	ka1-tsu5	1	嘉chû
 蟉蠽	ka1-tsuah8	4
 ka-tsua̍h	ka1-tsuah8	2	ka-choa̍h
 蟉蠽翅	ka1-tsuah8-sit8	2
@@ -20212,13 +20211,13 @@ kám仔店	kam2-a2-tiam3	4
 敢會用	kam2-e7-ing7	2
 敢會使	kam2-e7-sai2	2
 感言	kam2-gian5	2
-貨	kam2-he3	1
+kám貨	kam2-he3	1
 咁好	kam2-ho2	2
 感服	kam2-hok8	4
 感風	kam2-hong1	6
 感化	kam2-hua3	2
 感懷	kam2-huai5	2
-貨	kam2-hue3	2
+kám貨	kam2-hue3	2
 感恩	kam2-in1	2
 感恩節	kam2-in1-tsiat4	2
 感應	kam2-ing3	4
@@ -20239,7 +20238,7 @@ kám仔店	kam2-a2-tiam3	4
 敢m̄是	kam2-m7-si7	4
 感冒	kam2-moo7	5
 感冒液	kam2-moo7-ik8	3
-舖	kam2-phoo1	2
+kám舖	kam2-phoo1	2
 感佩	kam2-phue3	2
 敢使著	kam2-sai2-tioh8	2
 豈是	kam2-si7	6
@@ -20258,11 +20257,11 @@ kám仔店	kam2-a2-tiam3	4
 敢煞	kam2-suah4	2
 感嘆	kam2-than3	2
 敢通	kam2-thang1	2
-頭	kam2-thau5	2
+kám頭	kam2-thau5	2
 敢著	kam2-tioh8	8
 感著風	kam2-tioh8-hong1	2
 感動	kam2-tong7	2
-肚	kam2-too2	2
+kám肚	kam2-too2	2
 敢彩	kam2-tshai2	6
 感測鐵枝仔路	kam2-tshik4 thih4-ki1-a2-loo7	3
 感觸	kam2-tshiok4	2
@@ -20929,7 +20928,7 @@ ka̍p食	kap8-tsiah8	6
 鉤耳仔	kau1-hi7-a2	2
 交響樂	kau1-hiang2-gak8	2
 交響曲	kau1-hiang2-khik4	2
-交	kau1-hing5	2
+交hîng	kau1-hing5	2	交hêng
 鉤耳	kau1-hinn7	2
 鉤耳扒	kau1-hinn7-pe5	2
 鉤耳簪	kau1-hinn7-tsiam1	2
@@ -21837,8 +21836,7 @@ ké	ke2	2
 假面騎士	ke2-bin7 khi5-su7	3
 假無意	ke2-bo5-i3	3
 假的	ke2-e5	2
-假gâu	ke2-gau5	2
-假	ke2-gau5	2
+假gâu	ke2-gau5	4
 假𠢕假賢慧	ke2-gau5 ke2 hian5-hue7	3
 假戇	ke2-gong7	6
 假戇槌	ke2-gong7-thui5	2
@@ -24932,7 +24930,7 @@ khioh金	khioh4-kim1	4
 拾金	khioh4-kim1	2
 拾囝仔婆	khioh4-kin2-a2-po5	2
 khioh襉	khioh4-king2	6
-拾	khioh4-king2	2
+拾kíng	khioh4-king2	2	拾kéng
 khioh公金	khioh4-kong1-kim1	2
 khioh骨	khioh4-kut4	4
 khioh骨頭	khioh4-kut4-thau5	4
@@ -26389,11 +26387,11 @@ khoeh目	khueh4-bak8	2
 缺欠	khueh4-khiam3	6
 缺囝	khueh4-kiann2	3
 缺囝化	khueh4-kiann2-hua3	3
-瀆瀆	khueh4-tauh8-tauh8	2
+khueh瀆瀆	khueh4-tauh8-tauh8	2	khoeh瀆瀆
 缺值你	khueh4-tih8-li2	4
 挈汁	khueh4-tsiap4	2
 𤲍截	khueh4-tsueh8	3
-截	khueh4-tsueh8	2
+khueh截	khueh4-tsueh8	2	khoeh截
 𤲍兌	khueh4-tui7	3
 挈	khueh8	2
 挈腳	khueh8-kha1	2
@@ -28212,7 +28210,7 @@ kek酒	kik4-tsiu2	2
 金魚蔬	kim1-hi5-se1	4
 金魚蟲	kim1-hi5-thang5	2
 金魚草	kim1-hi5-tshau2	2
-金	kim1-hing5	2
+金hîng	kim1-hing5	2	金hêng
 金耳墜	kim1-hinn7-tui7	2
 今後	kim1-hio7	2
 金葉	kim1-hioh8	2
@@ -28797,8 +28795,8 @@ kîn	kin5	2
 耕耘	king1-un5	3
 耕耘機	king1-un5-ki1	2
 景	king2	5
+kíng	king2	4	kéng
 揀	king2	4
-	king2	4
 境	king2	2
 繭	king2	1
 揀人撒油	king2 lang5 suah4-iu5	3
@@ -30670,7 +30668,7 @@ koo起來	koo1--khi2-lai5	2	ko͘起來
 枯tâ	koo1-ta5	12
 枯焦	koo1-ta5	12
 鮕鮘	koo1-tai1	3
-鮕	koo1-tai1	2
+鮕tai	koo1-tai1	2
 孤獨	koo1-tak8	12
 孤獨僻	koo1-tak8-phiah4	2
 孤獨癖	koo1-tak8-phiah4	2
@@ -32890,8 +32888,8 @@ kûn爛	kun5-nua7	2
 拳頭母	kun5-thau5-bo2	2
 拳頭母	kun5-thau5-bu2	1
 拳頭拇收佇手䘼內	kun5-thau5-bu2 siu1 ti7 tshiu2-ng2 lai7	3
-拳頭	kun5-thau5-phe3	1
-拳頭	kun5-thau5-phue3	2
+拳頭phè	kun5-thau5-phe3	1
+拳頭phuè	kun5-thau5-phue3	2	拳頭phòe
 拳頭步	kun5-thau5-poo7	4
 拳頭師	Kun5-thau5-sai1	6
 拳頭司	kun5-thau5-sai1	2
@@ -33045,8 +33043,8 @@ la-mè-ǹg	la1-me3-ng3	3
 la-mú-neh	la1-mu2-neh4	3
 喇叭	la1-pa1	2
 喇叭	la1-pah4	2
-喇	la1-phe2	2
-喇	la1-phue2	1
+喇phé	la1-phe2	2
+喇phué	la1-phue2	1	喇phóe
 喇缽	la1-puah4	2
 拉穇	la1-sam1	4
 拉饞	la1-sam5	4
@@ -34566,7 +34564,7 @@ làu-tshe̍h	lau3-tsheh8	3	làu-chhe̍h
 漏報	lau7-po3	2
 老婆	lau7-po5	4
 老婆仔	lau7-po5-a2	6
-老婆	lau7-po5-so5	2
+老婆sô	lau7-po5-so5	2
 老步	lau7-poo7	2
 老步定	lau7-poo7-tiann7	13
 老步在	lau7-poo7-tsai7	8
@@ -34667,7 +34665,7 @@ làu-tshe̍h	lau3-tsheh8	3	làu-chhe̍h
 le-bóng	le1-bong2	3
 檸檬	le1-bong2	2
 le-khoo-tòo	le1-khoo1-too3	3	le-kho͘-tò͘
-絡	le1-phue2	2
+絡phué	le1-phue2	2	絡phóe
 禮	le2	6
 lé	le2	2
 鱧	le2	2
@@ -35549,7 +35547,7 @@ liám	liam2	2
 斂嘴	liam3-tshui3	6
 捻嘴phoe	liam3-tshui3-phe2	2
 捻嘴phé	liam3-tshui3-phe2	2
-捻嘴	liam3-tshui3-phue2	2
+捻嘴phué	liam3-tshui3-phue2	2	捻嘴phóe
 捻嘴phoe	liam3-tshui3-phue2	1
 斂嘴頭	liam3-tshui3-thau5	2
 粘	liam5	4
@@ -35951,7 +35949,7 @@ liang	liang1	2
 攝影師	liap4-iann2-su1	2
 攝尿	liap4-jio7	3
 攝襉	liap4-king2	11
-攝	liap4-king2	2
+攝kíng	liap4-king2	2	攝kéng
 攝理	liap4-li2	2
 攝攝	liap4-liap4	2
 涅槃	liap4-phuan5	2
@@ -36172,7 +36170,7 @@ lek	lik4	6
 慄	lik4	2
 勒目眉	lik4-bak8-bai5	2
 慄價	lik4-ke3	2
-慄	lik4-king2	2
+慄kíng	lik4-king2	2	慄kéng
 慄落去	lik4-loh8-khi3	2
 慄落去	lik4-loh8-khu3	1
 慄鼻	lik4-phinn7	2
@@ -36280,8 +36278,7 @@ li̍k死	lik8-si2	2	le̍k死
 力爭	lik8-tsing1	2
 綠洲	lik8-tsiu1	2
 綠地	lik8-tue7	1
-lim	lim1	4
-	lim1	2
+lim	lim1	6
 啉予焦	lim1 hoo7 ta1	3
 lim hōo礁	lim1 hoo7 ta1	2	lim hō͘礁
 啉咖啡	lim1 ka1-pi1	3
@@ -36316,8 +36313,7 @@ lím	lim2	4
 忍心	lim2-sim1	2
 忍性	lim2-sing3	2
 忍受	lim2-siu7	2
-lìm	lim3	6
-	lim3	2
+lìm	lim3	8
 䫐一下	lim3 tsit8-e7	3
 lìm一下	lim3-tsit8-e7	4
 lìm一醒	lim3-tsit8-tshenn2	2
@@ -40012,7 +40008,7 @@ moa衫	mua1-sann1	2
 滿意	mua2-i3	2
 滿洋直蓋	mua2-iunn5-tit8-kai3	3
 滿人	mua2-jin5	2
-滿	mua2-kinn5	4
+滿kînn	mua2-kinn5	4	滿kîⁿ
 滿六萬	mua2-lak8-ban7	14
 滿流	mua2-lau5	2
 滿滿	mua2-mua2	4
@@ -41492,8 +41488,7 @@ nng	nng1	4
 軟痠	nng2-sng1	4
 軟酸	nng2-sng1	2
 軟爽	nng2-sng2	2
-軟sô-sô	nng2-so5-so5	2
-軟	nng2-so5-so5	2
+軟sô-sô	nng2-so5-so5	4
 軟線	nng2-suann3	2
 軟垂垂	nng2-sue5-sue5	2
 軟體	nng2-the2	2
@@ -42338,8 +42333,7 @@ oo-nè-sàng	oo1-ne3-sang3	3	o͘-nè-sàng
 烏翼仔	oo1-sit8-a2	2
 烏翅婆	oo1-sit8-po5	2
 烏箱	oo1-siunn1	2
-烏	oo1-so5-so5	8
-烏sô-sô	oo1-so5-so5	4
+烏sô-sô	oo1-so5-so5	12
 烏蜍仔	oo1-su5-a2	5
 烏痧	oo1-sua1	2
 烏鯊	oo1-sua1	2
@@ -43158,7 +43152,6 @@ pan-bē振動	pan1-be7-tin2-tang7	2
 扳金	pan2-kim1	2
 版權	pan2-kuan5	2
 板膋	pan2-la5	5
-板|廿	pan2-la5-iu5	4
 板膋油	pan2-la5-iu5	2
 板嘹	pan2-liau5	6
 板板	pan2-pan2	6
@@ -43427,9 +43420,8 @@ Pangcah	Pang1-tsah8	3
 放屎無𠕇	pang3-sai2 bo5-ting7	3
 放屎尿	pang3-sai2-jio7	4
 放屎尿	pang3-sai2-lio7	2
-放	pang3-sak4	10
+放sak	pang3-sak4	14
 放捒	pang3-sak4	6
-放sak	pang3-sak4	4
 放提	pang3-sak4	2
 放鬆	pang3-sang1	2
 放生	pang3-senn1	2
@@ -46406,7 +46398,7 @@ pho̍k-pho̍k-tio	phok8-phok8-tio5	4
 豐沛	phong1-phai3	2
 捧	phong2	6
 phóng	phong2	4
-捧水	phong2-tsui2-lim1	2
+捧水lim	phong2-tsui2-lim1	2
 胖	phong3	2
 胖起來	phong3--khi2-lai5	2
 胖碼	phong3-be2	2
@@ -46437,7 +46429,6 @@ phòng-nah鏡	phong3-nah4-kiann3	2
 膨凹鏡	phong3-nah4-kiann3	2
 胖版	phong3-pan2	2
 膨皰	phong3-pha7	8
-phòng-@包	phong3-pha7	2
 phòng泡	phong3-pha7	2
 碰phā	phong3-pha7	2
 膨皮	phong3-phe5	7
@@ -47525,8 +47516,8 @@ pián仙	pian2-sian1	2
 變速	pian3-sok4	2
 變數	pian3-soo3	2
 變遂	pian3-sui7	3
+半suī	pian3-sui7	2	半sūi
 半遂	pian3-sui7	2
-半	pian3-sui7	2
 遍地錦	pian3-te7-gim2	2
 變態	pian3-thai3	2
 遍體	pian3-the2	3
@@ -48676,7 +48667,6 @@ pit-tsah	pit4-tsah4	3	pit-chah
 飯丸	png7-uan5	4
 飯丸仔	png7-uan5-a2	3
 飯碗	png7-uann2	2
-ph	pngh8	2
 褒	po1	4
 褒揚	po1-iong5	2
 玻璃	po1-le5	2
@@ -50874,11 +50864,10 @@ sak開	sak4-khui1	2
 sak門	sak4-mng5	4
 捒炮	sak4-phau3	3
 sak跋倒	sak4-puah8-to2	4
-嘲	sak4-sau1	2
+sak嘲	sak4-sau1	2
 sak頭	sak4-thau5	2
 sak稻	sak4-tiu7	2
-sak倒	sak4-to2	2
-倒	sak4-to2	2
+sak倒	sak4-to2	4
 sak走	sak4-tsau2	2
 sak車	sak4-tshia1	4
 索取	sak4-tshu2	3
@@ -51199,7 +51188,6 @@ sa̋n-tóo-it-tsih	san9-too2-it4-tsih4	3	săn-tó͘-it-chih
 雙普選	sang1-phoo2-suan2	3
 鬆噴噴	sang1-phun3-phun3	2
 鬆餅	sang1-piann2	3
-鬆鬆@貰	sang1-sang1-se7-se7	2
 鬆洒零落	sang1-se3-ling5-loh8	2
 鬆tháu	sang1-thau2	2
 鬆土	sang1-thoo5	2
@@ -51490,7 +51478,7 @@ sàng素	sang3-soo3	2
 參同	sann1-tang5	2
 相耽誤	sann1-tann7-goo7	3
 三塊厝	Sann1-te3-tshu3	3
-參	sann1-thai5	4
+參thâi	sann1-thai5	4
 參趁	sann1-than3	2
 參thàng	sann1-thang3	2
 相蹋腳	sann1-thap4-kha1	2
@@ -52537,14 +52525,13 @@ si刷	si1-suat4	2
 四界遊	si3-ke3-iu5	6
 四界輾	si3-ke3-lin3	4
 四界捋捋趖	si3-ke3-luah8-luah8-so5	3
-四界亂	si3-ke3-luan7-pun5	4
+四界亂pûn	si3-ke3-luan7-pun5	4
 四界飛	si3-ke3-pue1	2
 四界sa	si3-ke3-sa1	4
 四界散	si3-ke3-san3	4
 四界踅	si3-ke3-seh8	2
-四界sô	si3-ke3-so5	10
+四界sô	si3-ke3-so5	14
 四界趖	si3-ke3-so5	6
-四界	si3-ke3-so5	4
 四界投	si3-ke3-tau5	2
 四界走	si3-ke3-tsau2	4
 四界chhit-thô	si3-ke3-tshit4-tho5	2
@@ -52584,14 +52571,13 @@ si刷	si1-suat4	2
 四界遨	si3-kue3-go5	5
 四界遊	si3-kue3-iu5	3
 四界輾	si3-kue3-lin3	2
-四界亂	si3-kue3-luan7-pun5	2
+四界亂pûn	si3-kue3-luan7-pun5	2
 四界飛	si3-kue3-pe1	1
 四界sa	si3-kue3-sa1	2
 四界散	si3-kue3-san3	2
 四界踅	si3-kue3-seh8	1
-四界sô	si3-kue3-so5	5
+四界sô	si3-kue3-so5	7
 四界趖	si3-kue3-so5	3
-四界	si3-kue3-so5	2
 四界投	si3-kue3-tau5	1
 四界走	si3-kue3-tsau2	2
 四界chhit-thô	si3-kue3-tshit4-tho5	1
@@ -53001,7 +52987,7 @@ sia-sín	sia1-sin2	3
 siak-phānn	siak4-phann7	6	siak-phāⁿ
 蝦趴	siak4-phann7	3
 摔破	siak4-phua3	2
-嘲	siak4-sau1	1
+siak嘲	siak4-sau1	1
 摔死	siak4-si2	3
 摔桶	siak4-thang2	3
 摔著傷	siak4-tioh8-siong1	2
@@ -54157,7 +54143,7 @@ siâu	siau5	4
 心懷	sim1-huai5	2
 心橫	sim1-huainn5	2
 心煩	sim1-huan5	4
-心在	sim1-huann7-tsai7	2
+心huānn在	sim1-huann7-tsai7	2	心hōaⁿ在
 心灰意冷	sim1-hue1-i3-ling2	2
 心花開	sim1-hue1-khui1	6
 心花當開	sim1-hue1-tong1-khui1	3
@@ -55519,7 +55505,7 @@ sīng酒	sing7-tsiu2	3	sēng酒
 燒茶	sio1-te5	4
 相捏尻川	sio1-tenn7 kha1-tshuinn1	3
 相疊	sio1-thah8	2
-相	sio1-thai5	10
+相thâi	sio1-thai5	10
 相刣	sio1-thai5	3
 相探頭	sio1-tham3-thau5	2
 相趁	sio1-than3	6
@@ -61117,7 +61103,7 @@ té	te2	2
 短命	te2-mia7	6
 貯糜	te2-muai5	4
 短-示	te2-ng2	2
-短	te2-ng2	2
+短ńg	te2-ng2	2
 底片	te2-phinn3	4
 短波	te2-pho1	2
 底邊	te2-pinn1	2
@@ -61684,15 +61670,14 @@ thái	thai2	2
 呔	thai2	2
 體	thai2	2
 癩𰣻爛癆	thai2-ker1-nua7-ler5	6
-癩	thai2-ko1	4
-癩󿗧	thai2-ko1	3
+癩ko	thai2-ko1	7
 癩哥	thai2-ko1	2
 癩⿸疒哥無惜份	thai2-ko1 bo5 sioh4 hun7	3
 癩⿸疒哥無惜鼻黏瀾	thai2-ko1 bo5 sioh4 phinn7 liam5 nua7	3
 癩ko面	thai2-ko1-bin7	2
 癩ko狗	thai2-ko1-kau2	4
 癩ko鬼	thai2-ko1-kui2	2
-癩物仔	thai2-ko1-mih4-a2	3
+癩ko物仔	thai2-ko1-mih4-a2	3
 癩ko貓	thai2-ko1-niau1	4
 癩𰣻爛癆	thai2-ko1-nua6-lo5	6
 癩𰣻爛癆	thai2-ko1-nua7-lo5	6
@@ -62540,7 +62525,6 @@ tháu退	thau2-thue3	2
 頭鬃型	thau5-tsang1-hing5	3
 頭鬃油	thau5-tsang1-iu5	2
 頭總	thau5-tsang2	10
-頭chg	thau5-tsang2	2
 頭摠	thau5-tsang2	2
 頭總	thau5-tsang3	6
 頭插	thau5-tshah4	9
@@ -62617,8 +62601,7 @@ the-ní-suh	the1-ni2-suh4	3
 推病	the1-penn7	2
 推病	the1-pinn7	1
 胎屎	the1-sai2	2
-推	the1-sak4	4
-推sak	the1-sak4	2
+推sak	the1-sak4	6
 推辭	the1-si3	2
 推辭	the1-si5	2
 胎毛	the1-thai1-mng5	2
@@ -62719,7 +62702,7 @@ thè-phù	the3-phu3	4
 退膘	the3-pio1	2
 退保	the3-po2	3
 退步	the3-poo7	2
-退	the3-sak4	2
+退sak	the3-sak4	2
 退瘦	the3-san2	2
 替死鬼	the3-si2-kui2	4
 退時	the3-si5	14
@@ -63676,7 +63659,7 @@ thia̋n-pú-lah	thian9-pu2-lah4	3	thiăn-pú-lah
 鐵厝	thih4-tshu3	2
 鐵閂仔	thih4-tshuann3-a2	4
 閂	thih4-tshuann3-a2	2
-鐵嘴	thih4-tshui3-hing5	2
+鐵嘴hîng	thih4-tshui3-hing5	2	鐵嘴hêng
 鐵子	thih4-tsi2	2
 鐵食入腹	thih4-tsiah8-jip8-pak4	3
 鐵證	thih4-tsing3	2
@@ -64254,7 +64237,7 @@ thn̂g	thng5	2
 糖漏	thng5-lau7	2
 糖烏	thng5-oo1	5
 糖枋	thng5-pang1	2
-糖	thng5-phoo7	2
+糖phōo	thng5-phoo7	2	糖phō͘
 糖心	thng5-sim1	3
 糖霜	thng5-sng1	5
 糖霜丸	thng5-sng1-uan5	7
@@ -64693,7 +64676,7 @@ thoo-má-tooh	thoo1-ma2-tooh4	9	tho͘-má-to͘h
 土庫	Thoo2-khoo3	2
 土庫曼	Thoo2-khoo3-ban7	3
 吐氣	thoo2-khui3	12
-吐氣哼	thoo2-khui3-pun5-hainn7	4
+吐氣pûn哼	thoo2-khui3-pun5-hainn7	4
 土荊芥	thoo2-king1-kai3	4
 吐谷渾	Thoo2-kiok8-hun5	3
 土公	thoo2-kong1	10
@@ -65078,7 +65061,7 @@ thôo-má-toh	thoo5-ma2-toh4	2	thô͘-má-toh
 塗堆	thoo5-tui1	3
 土堆	thoo5-tui1	2
 土丸仔	thoo5-uan5-a2	2
-土	thoo5-un1	2
+土un	thoo5-un1	2
 土蚓	thoo5-un2	2
 度	thoo7	2
 渡	thoo7	2
@@ -65433,7 +65416,7 @@ thoe刀	thue1-to1	2
 退兵	thue3-ping1	1
 退膘	thue3-pio1	1
 退步	thue3-poo7	1
-退	thue3-sak4	1
+退sak	thue3-sak4	1
 退瘦	thue3-san2	1
 退稅	thue3-se3	1
 替死鬼	thue3-si2-kui2	2
@@ -66629,7 +66612,7 @@ tiann落水	tiann1-loh8-tsui2	2	tiaⁿ落水
 鼎	tiann2	4
 鼎 te phok	tiann2 te1 phok4	3
 鼎仔	tiann2-a2	2
-鼎	tiann2-kam2	2
+鼎kám	tiann2-kam2	2
 鼎kám浮	tiann2-kam2-phu5	2
 鼎khàm	tiann2-kham3	4
 鼎勘	tiann2-kham3	2
@@ -66816,7 +66799,7 @@ tia̍p	tiap8	2
 調離	tiau3-li7	2
 吊爐	tiau3-loo5	2
 召問	tiau3-mng7	2
-吊	tiau3-ng2	2
+吊ńg	tiau3-ng2	2
 吊槔	tiau3-oo1	4
 吊烏	tiau3-oo1	2
 吊槔秤	tiau3-oo1-tshin3	2
@@ -69066,7 +69049,7 @@ tioh腫頭仔	tioh4-tsng2-thau5-a2	2
 長暝	tng5-mi5	1
 長命	tng5-mia7	6
 長門	tng5-mng5	6
-長	tng5-ng2	2
+長ńg	tng5-ng2	2
 長年	tng5-ni5	6
 長年久遠	tng5-ni5 kiu2 uan2	3
 長年願	tng5-ni5-guan7	2
@@ -69493,7 +69476,7 @@ tò-sàng	to3-sang3	4
 卓溪	Toh4-khe1	3
 卓鯤	toh4-khun1	2
 桌巾	toh4-kin1	6
-桌	toh4-kinn5	2
+桌kînn	toh4-kinn5	2	桌kîⁿ
 桌球	toh4-kiu5	2
 桌球賽	toh4-kiu5-sai3	4
 桌杆	toh4-kuainn1	2
@@ -70296,7 +70279,7 @@ tōo-tīng	too7-ting7	2	tō͘-tēng
 查畝營	Tsa1-boo2-iann5	6
 查某嬰	tsa1-boo2-inn1	4
 查某𡢃	tsa1-boo2-kan2	3
-查某	tsa1-boo2-kan2	2
+查某kán	tsa1-boo2-kan2	2
 查某𡢃仔	tsa1-boo2-kan2-a2	6
 查某囝	tsa1-boo2-kiann2	6
 查某囝十八變	tsa1-boo2-kiann2 tsap8-peh4-pian3	3
@@ -71832,8 +71815,7 @@ tshā-tshā-tsông	tsha7-tsha7-tsong5	2	chhā-chhā-chông
 裁奪	tshai5-tuat8	2
 裁彎掠直	tshai5-uan1-liah8-tit8	3
 裁員	tshai5-uan5	2
-tshāi	tshai7	14	chhāi
-	tshai7	3
+tshāi	tshai7	17	chhāi
 tshāi暗毒	tshai7-am3-tok8	2	chhāi暗毒
 tshāi行	tshai7-hing7	2	chhāi行
 tshāi靈	tshai7-ling5	2	chhāi靈
@@ -72730,7 +72712,7 @@ tshe̍h聲	tsheh8-siann1	2	chhe̍h聲
 青魚規	tshenn1-hi5-kui1	2
 生魚片	tshenn1-hi5-phinn3	2
 青薟椒	tshenn1-hiam1-tsio1	4
-青	tshenn1-hing5	2
+青hîng	tshenn1-hing5	2	青hêng
 生兇	tshenn1-hiong1	2
 青荒	tshenn1-hng1	2
 生番	tshenn1-huan1	14
@@ -74343,7 +74325,7 @@ tshìng-phu̍t-phu̍t	tshing3-phut8-phut8	2	chhèng-phu̍t-phu̍t
 生牛仔	tshinn1-gu5-a2	1
 生灰	tshinn1-he1	1
 青薟椒	tshinn1-hiam1-tsio1	2
-青	tshinn1-hing5	1
+青hîng	tshinn1-hing5	1	青hêng
 生兇	tshinn1-hiong1	1
 菁芳草	tshinn1-hong1-tshau2	2
 生魚	tshinn1-hu5	1
@@ -74726,7 +74708,7 @@ tshio̍k	tshiok8	6	chhio̍k
 沖走	tshiong1-tsau2	2
 充足	tshiong1-tsiok4	6
 充作	tshiong1-tsok4	2
-衝	tshiong1-tsong5	2
+衝tsông	tshiong1-tsong5	2	衝chông
 沖水	tshiong1-tsui2	1
 衝突	tshiong1-tut8	2
 茺蔚子	tshiong1-ui3-tsi2	2
@@ -74946,8 +74928,8 @@ tshiú	tshiu2	2	chhiú
 手風	tshiu2-hong1	2
 手風琴	tshiu2-hong1-khim5	2
 醜化	tshiu2-hua3	2
+手huānn	tshiu2-huann7	2	手hōaⁿ
 手按	tshiu2-huann7	2
-手	tshiu2-huann7	2
 手扞仔	tshiu2-huann7-a2	3
 手法	tshiu2-huat4	2
 贖回	tshiu2-hue5	1
@@ -75008,8 +74990,7 @@ tshiú	tshiu2	2	chhiú
 手路菜	tshiu2-loo7-tshai3	6
 手雷彈	tshiu2-lui5-tan5	2
 手門	tshiu2-mng5	2
-手	tshiu2-ng2	4
-手ńg	tshiu2-ng2	2
+手ńg	tshiu2-ng2	6
 手袂	tshiu2-ng2	2
 手ńg箍	tshiu2-ng2-khoo1	2
 手ńg管	tshiu2-ng2-kong2	2
@@ -76911,7 +76892,7 @@ tsià	tsia3	2	chià
 藉故	tsia3-koo3	2
 蔗龜	tsia3-ku1	2
 蔗粕	tsia3-phoh4	2
-蔗	tsia3-phoo7	2
+蔗phōo	tsia3-phoo7	2	蔗phō͘
 藉詞	tsia3-su5	4
 蔗糖	tsia3-thng5	2
 藉著	tsia3-tioh8	2
@@ -79353,10 +79334,10 @@ tsió-tóo-má-teh	tsio2-too2-ma2-teh4	3	chió-tó͘-má-teh
 石斑	tsioh8-pan1	11
 石板	tsioh8-pan2	2
 石枋	tsioh8-pang1	2
-石	tsioh8-phe3	1
+石phè	tsioh8-phe3	1
 石鉼	tsioh8-phiann2	2
 石朴	tsioh8-phoh4	2
-石	tsioh8-phue3	2
+石phuè	tsioh8-phue3	2	石phòe
 石碑	tsioh8-pi1	2
 石壁	tsioh8-piah4	2
 石壁蓮	tsioh8-piah4-lian5	4
@@ -82865,7 +82846,7 @@ tsùn	tsun3	2	chùn
 存貨	tsun5-hue3	2
 存意	tsun5-i3	8
 存有	tsun5-iu2	2
-船	tsun5-kam2	2
+船kám	tsun5-kam2	2
 船kám堵	tsun5-kam2-too2	2
 船工	tsun5-kang1	4
 圳溝	tsun5-kau3	3
@@ -83704,7 +83685,7 @@ tū水	tu7-tsui2	2
 大繩	tua7-soh4	2
 大司祭	tua7-su1-tse3	4
 大鯊	tua7-sua1	2
-大沙	tua7-sua1-hing5	2
+大沙hîng	tua7-sua1-hing5	2	大沙hêng
 大沙鵻	tua7-sua1-tsui1	2
 大山母	tua7-suann1-bo2	2
 大山母	tua7-suann1-bu2	1
@@ -84720,7 +84701,7 @@ u-tóng	u1-tong2	3
 有話講	u7 ue7 kong2	3
 有無	u7--bo5	3
 有二步七仔	u7--ji7-poo7-tshit4-a2	3
-有二步	u7--li7-poo7--pueh4	2
+有二步pueh	u7--li7-poo7--pueh4	2	有二步poeh
 有二步七仔	u7--li7-poo7-tshit4-a2	3
 有兩步	u7--nng7-poo7	2
 有兩步七仔	u7--nng7-poo7-tshit4-a2	3
@@ -85392,8 +85373,8 @@ uān-nā	uan7-na7	2	oān-nā
 碗鉤錐	uann2-koo1-tsui1	2
 碗龜	uann2-ku1	2
 碗粿	uann2-kue2	10
-碗	uann2-phiat4	2
-碗	uann2-phue3	2
+碗phiat	uann2-phiat4	2
+碗phuè	uann2-phue3	2	碗phòe
 碗盤	uann2-puann5	2
 碗斗	uann2-tau2	2
 碗底	uann2-te2	2

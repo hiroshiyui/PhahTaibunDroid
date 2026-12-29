@@ -189,6 +189,16 @@ class LexiconAssetTest {
     }
 
     @Test
+    fun writtenFormsHaveNoPrivateUseCharacters() {
+        // No font draws these, and they would be committed into the user's text.
+        val bad = engine.lexicon.entries.filter { entry ->
+            (entry.hanlo + entry.hanloPoj.orEmpty()).codePoints().anyMatch { Character.getType(it) == Character.PRIVATE_USE.toInt() }
+        }
+        assertTrue("$bad", bad.isEmpty())
+        assertTopContains("pangsak", "放sak")
+    }
+
+    @Test
     fun favouriteWordsDontDisplaceExactMatches() {
         val history = FrequencyHistory().apply { repeat(20) { record("台語", "Tai5-gi2") } }
         val learned = CandidateEngine(engine.lexicon, history)

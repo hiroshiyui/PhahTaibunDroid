@@ -3,6 +3,7 @@ package org.ghostsinthelab.app.phahtaibundroid.dictbuilder
 import org.ghostsinthelab.app.phahtaibundroid.core.lexicon.Bigrams
 import org.ghostsinthelab.app.phahtaibundroid.core.lexicon.Lexicon
 import org.ghostsinthelab.app.phahtaibundroid.core.lexicon.LexiconEntry
+import org.ghostsinthelab.app.phahtaibundroid.core.romanization.RomanSystem
 import org.ghostsinthelab.app.phahtaibundroid.core.romanization.Romanization
 import org.ghostsinthelab.app.phahtaibundroid.core.romanization.Syllable
 import java.io.File
@@ -74,6 +75,7 @@ fun main(args: Array<String>) {
             }.filter { it.first.isNotBlank() }
 
             var any = false
+            var garbled = 0
             for ((readingIndex, reading) in readings.withIndex()) {
                 val (text, weight) = reading
                 // Fall back to the numeric column, which is occasionally cleaner than the Unicode one.
@@ -83,12 +85,22 @@ fun main(args: Array<String>) {
                 val numeric = toNumeric(syllables)
                 // Pair the n-th reading with the n-th written form where the source lists several.
                 val i = if (hanloForms.size == readings.size) readingIndex else 0
-                val key = Key(hanloForms[i], numeric)
+                val hanlo = romanizePrivateUse(hanloForms[i], syllables, RomanSystem.TAILO)
+                if (hanlo == null) {
+                    garbled++
+                    continue
+                }
+                val key = Key(hanlo, numeric)
                 weights[key] = (weights[key] ?: 0) + weight
-                hanloPojForms.getOrNull(i)?.takeIf { it != key.hanlo }?.let { pojHanlo[key] = it }
+                (hanloPojForms.getOrNull(i) ?: hanloForms[i])
+                    .let { romanizePrivateUse(it, syllables, RomanSystem.POJ) }?.takeIf { it != key.hanlo }?.let { pojHanlo[key] = it }
                 any = true
             }
-            if (any) stats.added++ else stats.skippedRoman++
+            when {
+                any -> stats.added++
+                garbled > 0 -> stats.skippedHanlo++
+                else -> stats.skippedRoman++
+            }
         }
         println("${source.file}: ${stats.rows} rows, ${stats.added} used, " +
             "${stats.skippedHanlo} without usable Hàn-lô, ${stats.skippedRoman} with unparseable romanization")

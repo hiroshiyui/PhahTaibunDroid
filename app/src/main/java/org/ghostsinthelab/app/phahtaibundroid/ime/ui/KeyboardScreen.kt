@@ -67,6 +67,7 @@ import org.ghostsinthelab.app.phahtaibundroid.core.romanization.RomanSystem
 import org.ghostsinthelab.app.phahtaibundroid.ime.KeyAction
 import org.ghostsinthelab.app.phahtaibundroid.ime.KeyboardLayer
 import org.ghostsinthelab.app.phahtaibundroid.ime.KeyboardState
+import org.ghostsinthelab.app.phahtaibundroid.ui.withFallbackGlyphs
 import kotlin.math.abs
 
 private val KEY_HEIGHT = 50.dp
@@ -139,12 +140,13 @@ private fun CandidateArea(state: KeyboardState, onKey: (KeyAction) -> Unit) {
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val bufferText = when {
+                !state.ready -> stringResource(R.string.keyboard_loading)
+                state.preview.isEmpty() -> stringResource(R.string.keyboard_toggle_hint)
+                else -> state.preview
+            }
             Text(
-                text = when {
-                    !state.ready -> stringResource(R.string.keyboard_loading)
-                    state.preview.isEmpty() -> stringResource(R.string.keyboard_toggle_hint)
-                    else -> state.preview
-                },
+                text = remember(bufferText) { withFallbackGlyphs(bufferText) },
                 modifier = Modifier.weight(1f),
                 color = if (state.preview.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant
                 else MaterialTheme.colorScheme.onSurface,
@@ -181,7 +183,7 @@ private fun CandidateArea(state: KeyboardState, onKey: (KeyAction) -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = candidate.text,
+                        text = remember(candidate.text) { withFallbackGlyphs(candidate.text) },
                         fontSize = 20.sp,
                         fontWeight = if (position == 0) FontWeight.Bold else FontWeight.Normal,
                         color = if (position == 0) MaterialTheme.colorScheme.primary

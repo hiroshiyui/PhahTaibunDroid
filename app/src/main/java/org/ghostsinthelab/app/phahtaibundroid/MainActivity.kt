@@ -40,6 +40,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -61,6 +63,7 @@ import org.ghostsinthelab.app.phahtaibundroid.ime.PhahTaibunInputMethodService
 import org.ghostsinthelab.app.phahtaibundroid.settings.AppLanguage
 import org.ghostsinthelab.app.phahtaibundroid.settings.ImePreferences
 import org.ghostsinthelab.app.phahtaibundroid.ui.theme.PhahTaibunTheme
+import org.ghostsinthelab.app.phahtaibundroid.ui.withFallbackGlyphs
 
 /** Setup and settings screen; also the IME's settings activity (see `res/xml/method.xml`). */
 class MainActivity : ComponentActivity() {
@@ -212,7 +215,10 @@ private fun SettingsScreen(prefs: ImePreferences) {
 
                     SettingsTab.TRY -> {
                         var sample by rememberSaveable { mutableStateOf("") }
-                        OutlinedTextField(sample, { sample = it }, Modifier.fillMaxWidth(), minLines = 4)
+                        OutlinedTextField(
+                            sample, { sample = it }, Modifier.fillMaxWidth(), minLines = 4,
+                            visualTransformation = { TransformedText(withFallbackGlyphs(it.text), OffsetMapping.Identity) },
+                        )
                     }
 
                     SettingsTab.ABOUT -> {

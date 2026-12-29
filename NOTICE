@@ -22,7 +22,7 @@ compiled from datasets published by the ChhoeTaigi project
 
 The lexicon is a MODIFIED version of these datasets: romanizations were
 re-parsed and normalized to numeric-tone Tâi-lô, Hàn-lô forms were cleaned of
-annotations, entries without usable romanization or Hàn-lô were dropped, and
+annotations, private-use characters were replaced by romanization, entries without usable romanization or Hàn-lô were dropped, and
 the datasets were merged and de-duplicated with derived ranking weights, by
 tools/dictbuilder in this repository.
 
@@ -57,10 +57,32 @@ iTaigi 華台對照典 (iTaigi Hoâ-Tâi Tuìchiàutián)
 
 
 ===============================================================================
-Fonts (glyph outlines used in the launcher icon)
+Fonts
 ===============================================================================
 
-No font files are bundled in the application. The launcher icon
+app/src/main/res/font/taigi_fallback.ttf ("Phah Taibun Fallback") is built by
+scripts/build-fallback-font.py from the two fonts below: their outlines of the
+few dozen rare characters in the lexicon, converted to one TrueType font with a
+name of its own. It is likewise licensed under the SIL Open Font License,
+Version 1.1; the license text is in licenses/OFL-1.1.txt.
+
+GenYoExt R, version 1.501 (from 字咍台語字型 Taigi IVS fonts) -- most glyphs
+  Copyright But Ko
+  License: SIL Open Font License, Version 1.1
+  https://github.com/ButTaiwan/taigivs
+  https://github.com/ButTaiwan/genyog-font
+  The license file of the GenYo Gothic fonts credits Source Han Sans:
+  Copyright 2014-2019 Adobe (http://www.adobe.com/), with Reserved Font Name
+  'Source'. Source is a trademark of Adobe in the United States and/or other
+  countries.
+
+Plangothic (遍黑體) P1, version V2.9.5795 -- glyphs 𡒉, 𩟗 and 𪎶
+  Copyright (c) 2024 by Fitzgerald P. Köeingsegg. All rights reserved.
+  Plangothic is a trademark of Fitzgerald P. Köeingsegg.
+  License: SIL Open Font License, Version 1.1
+  https://github.com/Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project
+
+The launcher icon
 (app/src/main/res/drawable/ic_launcher_foreground.xml,
 ic_launcher_monochrome.xml, and the mipmap-*/ic_launcher*.webp renderings)
 contains vector paths converted from the outlines of the glyphs 台, T, â and i
